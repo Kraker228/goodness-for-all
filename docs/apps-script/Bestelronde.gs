@@ -972,7 +972,11 @@ function cumulativePoints_(rows) {
 
 function readSettings_(ss) {
   var sheet = ss.getSheetByName("Instellingen");
-  if (!sheet) throw new Error("Tabblad 'Instellingen' ontbreekt.");
+  if (!sheet)
+    throw new Error(
+      "Tabblad 'Instellingen' ontbreekt in '" + ss.getName() + "'. Dit script hoort in de bestelsheet " +
+        "('2 Nov Bestellingen buurthuizen'): open die en kies daar Extensies → Apps Script."
+    );
   var values = sheet.getDataRange().getValues();
   var map = {};
   var rowOf = {};
