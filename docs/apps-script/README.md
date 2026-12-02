@@ -83,3 +83,8 @@ bestelling automatisch als kopregel neergezet:
 | `vraag_8_achternaam` | Achternaam contactpersoon |
 | `vraag_8_telefoon` | Telefoonnummer contactpersoon |
 | `bron` | Waar de bestelling vandaan kwam (`voor-buurthuizen`) |
+
+## Bestelronde Lazy
+
+Voor het ophalen, verdelen en bij Lazy bestellen van de bestellingen staat er
+een tweede script in deze map: zie [BESTELRONDE.md](BESTELRONDE.md).
