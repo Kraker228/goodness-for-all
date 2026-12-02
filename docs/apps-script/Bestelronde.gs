@@ -349,9 +349,7 @@ function stap2SmakenVerdelen() {
     var L = columnLetter_(COL.FLAV + f);
     totals.push("=SUM(" + L + FIRST_DATA_ROW + ":" + L + lastRow + ")");
   }
-  sheet.getRange(totalRow, 1, 1, totals.length).setFormulas([totals.map(function (v) {
-    return String(v);
-  })]);
+  setMixed_(sheet.getRange(totalRow, 1), [totals]);
   sheet.getRange(totalRow, 1, 1, noteCol).setFontWeight("bold").setBackground(COLORS.header);
 
   var checkRange = sheet.getRange(FIRST_DATA_ROW, COL.CHECK, totalRow - FIRST_DATA_ROW + 1, 1);
@@ -639,7 +637,7 @@ function createDeliveryTab_(ss, name, data, partyRows) {
   var transportRow = r;
   r++;
   var totRow = r;
-  sh.getRange(totRow, 1, 1, 7).setFormulas([[
+  setMixed_(sh.getRange(totRow, 1), [[
     "Totaal",
     "=SUM(B" + flavorFirst + ":B" + flavorLast + ")",
     "=SUM(C" + flavorFirst + ":C" + flavorLast + ")",
@@ -661,7 +659,7 @@ function createDeliveryTab_(ss, name, data, partyRows) {
   });
   var p1 = p0 + partyRows.length - 1;
   var pt = p1 + 1;
-  sh.getRange(pt, 1, 1, 4).setFormulas([["Totaal verdeeld", "", "=SUM(C" + p0 + ":C" + p1 + ")", "=SUM(D" + p0 + ":D" + p1 + ")"]]);
+  setMixed_(sh.getRange(pt, 1), [["Totaal verdeeld", "", "=SUM(C" + p0 + ":C" + p1 + ")", "=SUM(D" + p0 + ":D" + p1 + ")"]]);
 
   var s3 = pt + 2;
   put(s3, 1, "3. Samenvatting");
@@ -677,7 +675,7 @@ function createDeliveryTab_(ss, name, data, partyRows) {
     ["Controle: geleverd − verdeeld (moet 0 zijn)", "", "=C" + (s3 + 5) + "-C" + pt, ""],
     ["Verschil gefactureerd − geleverd (dozen)", "", "=C" + totRow + "-D" + totRow, ""],
   ];
-  sh.getRange(s3 + 2, 1, summary.length, 4).setFormulas(summary);
+  setMixed_(sh.getRange(s3 + 2, 1), summary);
 
   // Opmaak in de stijl van de bestaande leveringstabbladen.
   sh.getRange(1, 1).setFontSize(14).setFontWeight("bold");
@@ -725,7 +723,7 @@ function addTotalenRow_(ss, name, pos) {
   var range = function (col, a, b) {
     return t + "!$" + col + "$" + a + ":$" + col + "$" + b;
   };
-  sh.getRange(r, 1, 1, 10).setFormulas([[
+  setMixed_(sh.getRange(r, 1), [[
     name,
     "=SUMIF(Facturen!$F:$F,A" + r + ",Facturen!$G:$G)",
     "=SUMIF(" + range("C", pos.flavorFirst, pos.flavorLast) + ",0," + range("D", pos.flavorFirst, pos.flavorLast) + ")",
@@ -743,7 +741,7 @@ function addTotalenRow_(ss, name, pos) {
     var L = columnLetter_(c);
     totals.push("=SUM(" + L + (headerRow + 1) + ":" + L + (totalRow - 1) + ")");
   }
-  sh.getRange(totalRow, 1, 1, 10).setFormulas([totals]);
+  setMixed_(sh.getRange(totalRow, 1), [totals]);
   return r;
 }
 
@@ -784,7 +782,7 @@ function addOverzichtColumns_(ss, name, pos, totalenRow, partyRows, parties) {
   sh.getRange(1, lastCol - 1, lastRow, 2).copyFormatToRange(sh, c1, c2, 1, lastRow);
   var names = colA();
   var headerRow = names.indexOf("Partij") + 1;
-  sh.getRange(headerRow, c1).setValue(name);
+  sh.getRange(headerRow, c1).setNumberFormat("@").setValue(name);
   sh.getRange(headerRow + 1, c1, 1, 2).setValues([["Commercieel", "Impact"]]);
 
   var prev = sh.getRange(1, lastCol - 1, lastRow, 2).getFormulasR1C1();
@@ -895,6 +893,7 @@ function buildDashboard_(ss) {
   points.forEach(function (p) {
     table.push([p.label, p.impact, p.commercial, p.cumImpact, p.cumCommercial, p.cumImpact + p.cumCommercial]);
   });
+  sh.getRange(tableTop, 1, table.length, 1).setNumberFormat("@");
   sh.getRange(tableTop, 1, table.length, 6).setValues(table);
   sh.getRange(tableTop, 1, 1, 6).setFontWeight("bold").setBackground(COLORS.header).setWrap(true);
   sh.getRange(tableTop + 1, 2, points.length, 5).setNumberFormat("#,##0");
@@ -1101,9 +1100,11 @@ function readRound_(sheet) {
   var dataLast = HEADER_ROW;
   if (lastRow >= FIRST_DATA_ROW) {
     var values = sheet.getRange(FIRST_DATA_ROW, 1, lastRow - FIRST_DATA_ROW + 1, lastCol).getValues();
+    var boxFormulas = sheet.getRange(FIRST_DATA_ROW, COL.BOX, lastRow - FIRST_DATA_ROW + 1, 1).getFormulas();
     values.forEach(function (v, i) {
       var row = FIRST_DATA_ROW + i;
-      if (String(v[0]).trim() === "Totaal") {
+      var isTotal = String(v[0]).trim() === "Totaal" || (!String(v[COL.ORG - 1]).trim() && boxFormulas[i][0].indexOf("=SUM(") === 0);
+      if (isTotal) {
         totalRows.push(row);
         return;
       }
@@ -1456,6 +1457,26 @@ function columnLetter_(col) {
     col = Math.floor((col - 1) / 26);
   }
   return s;
+}
+
+/**
+ * Schrijft een blok waarin formules (beginnend met "=") en gewone tekst/getallen
+ * door elkaar staan. setFormulas() zou van tekst als "Totaal" een formule maken.
+ * Tekst wordt als tekst opgeslagen, zodat bijv. "8 dec 2026" geen datum wordt.
+ */
+function setMixed_(topLeft, rows) {
+  var sheet = topLeft.getSheet();
+  var r0 = topLeft.getRow();
+  var c0 = topLeft.getColumn();
+  rows.forEach(function (row, i) {
+    row.forEach(function (v, j) {
+      if (v === "" || v === null || v === undefined) return;
+      var cell = sheet.getRange(r0 + i, c0 + j);
+      if (typeof v === "string" && v.charAt(0) === "=") cell.setFormula(v);
+      else if (typeof v === "string") cell.setNumberFormat("@").setValue(v);
+      else cell.setValue(v);
+    });
+  });
 }
 
 function quoteSheet_(name) {
