@@ -217,6 +217,12 @@ test("mail aan Lazy: leverdatum, tijd, totalen", () => {
   assert.match(mail.subject, /GFA-261202/);
 });
 
+test("e-mailadres controleren", () => {
+  assert.equal(g.isEmail_("bestellingen@lazy.nl"), true);
+  assert.equal(g.isEmail_("Brugwachter 8, Rotterdam"), false);
+  assert.equal(g.isEmail_(""), false);
+});
+
 test("kolomletters", () => {
   assert.equal(g.columnLetter_(1), "A");
   assert.equal(g.columnLetter_(22), "V");

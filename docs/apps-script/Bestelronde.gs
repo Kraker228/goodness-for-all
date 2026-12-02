@@ -433,11 +433,18 @@ function stap3Afronden() {
   var deliveryTime = timeAnswer.getResponseText().trim() || defaultTime;
 
   var lazyEmail = settings.get("E-mailadres Lazy");
-  if (!lazyEmail) {
-    var emailAnswer = ui.prompt("E-mailadres Lazy", "Naar welk adres moet de bestelling? (wordt onthouden in Instellingen)", ui.ButtonSet.OK_CANCEL);
+  while (!isEmail_(lazyEmail)) {
+    var emailAnswer = ui.prompt(
+      "E-mailadres van Lazy",
+      (lazyEmail ? "'" + lazyEmail + "' is geen geldig e-mailadres.\n\n" : "") +
+        "Naar welk E-MAILADRES moet de bestelling? (bijv. naam@lazy.nl)\n" +
+        "Het afleveradres hoef je niet in te vullen, dat staat vast in Instellingen.\n" +
+        "Het e-mailadres wordt onthouden.",
+      ui.ButtonSet.OK_CANCEL
+    );
     if (emailAnswer.getSelectedButton() !== ui.Button.OK) return;
     lazyEmail = emailAnswer.getResponseText().trim();
-    settings.set("E-mailadres Lazy", lazyEmail);
+    if (isEmail_(lazyEmail)) settings.set("E-mailadres Lazy", lazyEmail);
   }
 
   var ref = (settings.get("Referentie-voorvoegsel") || "GFA-") + formatRefDate_(new Date());
@@ -615,7 +622,7 @@ function createDeliveryTab_(ss, name, data, partyRows) {
     ["Factuur", "Nog niet ontvangen"],
     ["Ordernummer Lazy", ""],
     ["Referentie", data.ref],
-    ["Afleveradres", data.settings.get("Afleveradres") || PICKUP_LOCATION],
+    ["Afleveradres", data.settings.get("Afleveradres") || "Hotspot Hutspot, Brugwachter 8, 3034 KD Rotterdam"],
     ["Bron verdeling", "Bestelsheet, tabblad '" + data.roundName + "'"],
   ];
   sh.getRange(3, 1, info.length, 2).setValues(info).setNumberFormat("@");
@@ -1501,6 +1508,10 @@ function openSpreadsheet_(link) {
   return s.indexOf("http") === 0 ? SpreadsheetApp.openByUrl(s) : SpreadsheetApp.openById(s);
 }
 
+function isEmail_(s) {
+  return /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(String(s || "").trim());
+}
+
 function escapeHtml_(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -1522,6 +1533,7 @@ if (typeof module !== "undefined") {
     resolveAddress_: resolveAddress_,
     columnLetter_: columnLetter_,
     mentionsFlavor_: mentionsFlavor_,
+    isEmail_: isEmail_,
     sameSplit_: sameSplit_,
   };
 }
