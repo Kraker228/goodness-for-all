@@ -7,7 +7,7 @@ menu **🍲 Goodness for All** toe. Elke bestelronde bestaat uit drie klikken:
 | --- | --- | --- |
 | **1. Bestellingen ophalen** | Je kiest vanaf welk moment (standaard: na de vorige ronde). Alle formulierbestellingen daarna komen in een nieuw tabblad `Ronde <datum>`, met lege regels eronder. | Tabblad waarin je je eigen bestellingen toevoegt: organisatie, dozen, ophalen/levering, smaken (of `Mix`) en eventueel een adres. |
 | **2. Smaken verdelen** | Per besteller worden de dozen zo gelijk mogelijk over de gekozen smaken verdeeld. `Mix` gaat over de mix-smaken uit Instellingen. Staat er in de opmerking een eigen verdeling ("4 Tikka en 2 van de andere"), dan krijg je een checkvraag. | **Document 1**: de verdeling per besteller en per smaak, met een controlekolom en totalen. Je kunt de aantallen nog met de hand aanpassen. |
-| **3. Lazy-mail + overzicht** | Het script controleert of elke regel en het totaal klopt en vraagt om de gewenste leverdatum en -tijd. | **Document 2**: een concept-mail aan Lazy in Gmail (jij verstuurt).<br>**Document 1** ook als los Excel-bestand.<br>**Document 3**: een nieuw leveringstabblad in het overzicht, plus een regel in Totalen, kolommen in Overzicht en een bijgewerkt Dashboard. |
+| **3. Lazy-mail + overzicht** | Het script controleert of elke regel en het totaal klopt en vraagt om de gewenste leverdatum en -tijd. | **Document 2**: de tekst voor de mail aan Lazy, in een venster met een knop **Kopieer tekst**. Je plakt hem in je eigen e-mail. De tekst staat ook onderaan het ronde-tabblad.<br>**Document 1** ook als los Excel-bestand.<br>**Document 3**: een nieuw leveringstabblad in het overzicht, plus een regel in Totalen, kolommen in Overzicht en een bijgewerkt Dashboard. |
 
 Daarna onthoudt het script het tijdstip van de laatste verwerkte bestelling.
 Volgende keer worden alleen bestellingen ná dat moment opgehaald.
@@ -36,8 +36,7 @@ Volgende keer worden alleen bestellingen ná dat moment opgehaald.
 6. Ga terug naar de sheet en ververs de pagina. Bovenin verschijnt
    **🍲 Goodness for All**.
 7. De eerste keer dat je een stap kiest, vraagt Google om toestemming
-   (spreadsheets lezen en schrijven, en concept-mails maken in Gmail). Klik dit
-   door. Mogelijk moet je eerst op "Geavanceerd" en dan op
+   (spreadsheets lezen en schrijven). Klik dit door. Mogelijk moet je eerst op "Geavanceerd" en dan op
    "Ga naar ... (onveilig)" klikken. Dat hoort zo bij een eigen script.
 
 Je hoeft niets opnieuw te implementeren. De Web App voor het formulier blijft
@@ -47,8 +46,8 @@ gewoon werken.
 
 In het tabblad **Instellingen**:
 
-- **E-mailadres Lazy**: vul in, of laat leeg. In dat geval vraagt stap 3 erom en
-  onthoudt het adres.
+- **Afleveradres**: staat vast (Hotspot Hutspot, Brugwachter 8, 3034 KD
+  Rotterdam) en komt automatisch in de tekst voor Lazy.
 - **Mix-smaken**: de 4 smaken voor "Mix".
 - **Smaken die Lazy levert**: deze bepalen de kolommen en de mail. Haal hier een
   smaak weg als Lazy hem niet meer levert.

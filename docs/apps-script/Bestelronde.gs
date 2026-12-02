@@ -9,9 +9,9 @@
  *   2. Smaken verdelen       → verdeelt per besteller de dozen over de smaken
  *                              (document 1). Opmerkingen met een eigen verdeling
  *                              worden automatisch toegepast, na een checkvraag.
- *   3. Lazy-mail + overzicht → controleert de totalen, maakt een Gmail-concept
- *                              aan Lazy (document 2) en zet de levering in het
- *                              overzichtsbestand + dashboard (document 3).
+ *   3. Lazy-mail + overzicht → controleert de totalen, maakt de tekst voor de
+ *                              mail aan Lazy om te kopiëren (document 2) en zet
+ *                              de levering in het overzicht + dashboard (document 3).
  *
  * Instellingen staan in het tabblad "Instellingen", organisaties in "Partijen".
  * Zie BESTELRONDE.md voor installatie en gebruik.
@@ -78,9 +78,9 @@ function toonUitleg() {
       "   Vul daarna in de lege regels je eigen bestellingen in (organisatie, dozen, ophalen/levering, smaken of 'Mix', eventueel adres).\n\n" +
       "2. Smaken verdelen: de dozen worden over de smaken verdeeld. Bij een opmerking met een eigen verdeling krijg je een checkvraag.\n" +
       "   Je kunt de aantallen daarna nog met de hand aanpassen; de kolom Controle laat zien of alles klopt.\n\n" +
-      "3. Lazy-mail + overzicht: na de controle van de totalen komt er een concept-mail aan Lazy in Gmail,\n" +
+      "3. Lazy-mail + overzicht: na de controle van de totalen krijg je de tekst voor de mail aan Lazy om te kopiëren,\n" +
       "   een los Excel-bestand met de verdeling en een nieuw leveringstabblad + dashboard in het overzicht.\n\n" +
-      "Instellingen (e-mailadres Lazy, mix-smaken, link naar het overzicht) staan in het tabblad 'Instellingen'.\n" +
+      "Instellingen (mix-smaken, afleveradres, link naar het overzicht) staan in het tabblad 'Instellingen'.\n" +
       "Nieuwe organisaties voeg je toe in het tabblad 'Partijen'.",
     SpreadsheetApp.getUi().ButtonSet.OK
   );
@@ -386,7 +386,7 @@ function stap3Afronden() {
   var flavors = round.flavors;
 
   if (String(sheet.getRange(1, 1).getValue()).indexOf("verwerkt") >= 0) {
-    var again = ui.alert("Deze ronde is al verwerkt", "Nog een keer verwerken maakt een tweede mail en een tweede leveringstabblad. Doorgaan?", ui.ButtonSet.YES_NO);
+    var again = ui.alert("Deze ronde is al verwerkt", "Nog een keer verwerken maakt een tweede leveringstabblad in het overzicht. Doorgaan?", ui.ButtonSet.YES_NO);
     if (again !== ui.Button.YES) return;
   }
 
@@ -432,21 +432,6 @@ function stap3Afronden() {
   if (timeAnswer.getSelectedButton() !== ui.Button.OK) return;
   var deliveryTime = timeAnswer.getResponseText().trim() || defaultTime;
 
-  var lazyEmail = settings.get("E-mailadres Lazy");
-  while (!isEmail_(lazyEmail)) {
-    var emailAnswer = ui.prompt(
-      "E-mailadres van Lazy",
-      (lazyEmail ? "'" + lazyEmail + "' is geen geldig e-mailadres.\n\n" : "") +
-        "Naar welk E-MAILADRES moet de bestelling? (bijv. naam@lazy.nl)\n" +
-        "Het afleveradres hoef je niet in te vullen, dat staat vast in Instellingen.\n" +
-        "Het e-mailadres wordt onthouden.",
-      ui.ButtonSet.OK_CANCEL
-    );
-    if (emailAnswer.getSelectedButton() !== ui.Button.OK) return;
-    lazyEmail = emailAnswer.getResponseText().trim();
-    if (isEmail_(lazyEmail)) settings.set("E-mailadres Lazy", lazyEmail);
-  }
-
   var ref = (settings.get("Referentie-voorvoegsel") || "GFA-") + formatRefDate_(new Date());
   var lines = flavors
     .filter(function (f) {
@@ -456,9 +441,10 @@ function stap3Afronden() {
       return { flavor: f, boxes: perFlavor[f] };
     });
 
-  // Document 2: Gmail-concept.
+  // Document 2: tekst voor de mail aan Lazy (om te kopiëren), ook bewaard in het ronde-tabblad.
   var mail = buildLazyEmail_(lines, totalBoxes, deliveryDate, deliveryTime, settings.get("Afleveradres"), ref);
-  GmailApp.createDraft(lazyEmail, mail.subject, mail.text, { htmlBody: mail.html });
+  var mailText = "Onderwerp: " + mail.subject + "\n\n" + mail.text;
+  writeMailTextToRound_(sheet, mailText);
 
   // Document 1 als los Excel-bestand.
   var label = formatDate_(deliveryDate);
@@ -495,17 +481,56 @@ function stap3Afronden() {
   if (newest) settings.set("Laatst verwerkt tot", formatDateTime_(newest));
 
   sheet.getRange(1, 1).setValue("Bestelronde " + sheet.getName().replace(ROUND_PREFIX, "") + " – verwerkt op " + formatDateTime_(new Date()) + " (levering " + label + ", " + ref + ")");
-  sheet.getRange(3, 1).setValue("Verwerkt: concept-mail staat in Gmail, levering staat in het overzicht.");
+  sheet.getRange(3, 1).setValue("Verwerkt: de tekst voor Lazy staat onderaan dit tabblad, de levering staat in het overzicht.");
 
-  ui.alert(
-    "Klaar",
-    "Controle: " + totalBoxes + " dozen in de verdeling = " + mailTotal + " dozen in de mail ✓\n\n" +
-      "✓ Concept-mail aan " + lazyEmail + " staat in Gmail (Concepten). Controleer en verstuur zelf.\n" +
-      "✓ Verdeling als Excel: " + exportUrl + "\n" +
-      overviewMsg +
-      (newest ? "\n\nVolgende keer worden bestellingen ná " + formatDateTime_(newest) + " opgehaald." : ""),
-    ui.ButtonSet.OK
-  );
+  showDoneDialog_({
+    check: "Controle: " + totalBoxes + " dozen in de verdeling = " + mailTotal + " dozen in de tekst voor Lazy ✓",
+    mailText: mailText,
+    exportUrl: exportUrl,
+    overviewMsg: overviewMsg,
+    nextMsg: newest ? "Volgende keer worden bestellingen ná " + formatDateTime_(newest) + " opgehaald." : "",
+  });
+}
+
+/** Zet de mailtekst onderaan het ronde-tabblad (bij opnieuw draaien: op dezelfde plek). */
+function writeMailTextToRound_(sheet, text) {
+  var label = "Tekst voor Lazy (kopiëren en in je e-mail plakken):";
+  var colA = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues();
+  var row = 0;
+  for (var i = 0; i < colA.length; i++) if (String(colA[i][0]) === label) row = i + 1;
+  if (!row) row = sheet.getLastRow() + 3;
+  sheet.getRange(row, 1).setValue(label).setFontWeight("bold");
+  var cell = sheet.getRange(row + 1, 1, 1, COL.COMMENT);
+  cell.breakApart();
+  cell.merge();
+  sheet.getRange(row + 1, 1).setNumberFormat("@").setValue(text).setWrap(true).setVerticalAlignment("top");
+  sheet.setRowHeight(row + 1, 21 * (text.split("\n").length + 1));
+}
+
+/** Eindscherm met de mailtekst in een kopieerbaar vak. */
+function showDoneDialog_(d) {
+  var overview = escapeHtml_(d.overviewMsg)
+    .replace(/(https:\/\/\S+)/, '<a href="$1" target="_blank">openen</a>')
+    .replace(/\n/g, "<br>");
+  var html = [
+    '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.45">',
+    "<p><b>" + escapeHtml_(d.check) + "</b></p>",
+    "<p><b>Tekst voor Lazy</b> (staat ook onderaan het ronde-tabblad):</p>",
+    '<textarea id="t" style="width:100%;height:300px;font-family:Arial,sans-serif;font-size:13px">' + escapeHtml_(d.mailText) + "</textarea>",
+    '<p><button id="b" style="padding:6px 14px">Kopieer tekst</button> <span id="m" style="color:#2D4A3E"></span></p>',
+    '<p>✓ Verdeling als Excel: <a href="' + escapeHtml_(d.exportUrl) + '" target="_blank">downloaden</a></p>',
+    "<p>" + overview + "</p>",
+    d.nextMsg ? "<p>" + escapeHtml_(d.nextMsg) + "</p>" : "",
+    "</div>",
+    "<script>",
+    "document.getElementById('b').onclick = function () {",
+    "  var t = document.getElementById('t'); t.focus(); t.select();",
+    "  var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}",
+    "  document.getElementById('m').textContent = ok ? 'Gekopieerd ✓ Plak het in je e-mail.' : 'Tekst is geselecteerd: druk op Ctrl+C (of Cmd+C).';",
+    "};",
+    "</script>",
+  ].join("\n");
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(720).setHeight(640), "Klaar");
 }
 
 function buildLazyEmail_(lines, total, deliveryDate, deliveryTime, address, ref) {
@@ -1508,10 +1533,6 @@ function openSpreadsheet_(link) {
   return s.indexOf("http") === 0 ? SpreadsheetApp.openByUrl(s) : SpreadsheetApp.openById(s);
 }
 
-function isEmail_(s) {
-  return /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(String(s || "").trim());
-}
-
 function escapeHtml_(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -1533,7 +1554,6 @@ if (typeof module !== "undefined") {
     resolveAddress_: resolveAddress_,
     columnLetter_: columnLetter_,
     mentionsFlavor_: mentionsFlavor_,
-    isEmail_: isEmail_,
     sameSplit_: sameSplit_,
   };
 }
