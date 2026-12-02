@@ -62,7 +62,7 @@ var DISCONTINUED_ALIASES = ["mexican fiesta", "fiesta"];
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("🍲 Goodness for All")
-    .addItem("1. Bestellingen ophalen (nieuwe ronde)", "stap1BestellingenOphalen")
+    .addItem("1. Bestellingen ophalen (nieuwe ronde of toevoegen)", "stap1BestellingenOphalen")
     .addItem("2. Smaken verdelen", "stap2SmakenVerdelen")
     .addItem("3. Lazy-mail maken + overzicht bijwerken", "stap3Afronden")
     .addSeparator()
