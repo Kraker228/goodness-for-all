@@ -94,6 +94,22 @@ function stap1BestellingenOphalen() {
   var settings = readSettings_(ss);
   var parties = readParties_(ss);
 
+  var active = ss.getActiveSheet();
+  if (active.getName().indexOf(ROUND_PREFIX) === 0) {
+    var choice = ui.alert(
+      "Bestellingen ophalen",
+      "Je staat in '" + active.getName() + "'.\n\n" +
+        "Ja = nieuwe formulierbestellingen TOEVOEGEN aan deze ronde (voor dezelfde levering).\n" +
+        "Nee = een NIEUWE ronde starten (nieuwe levering).",
+      ui.ButtonSet.YES_NO_CANCEL
+    );
+    if (choice === ui.Button.CANCEL || choice === ui.Button.CLOSE) return;
+    if (choice === ui.Button.YES) {
+      addFormOrdersToRound_(ss, active, settings, parties);
+      return;
+    }
+  }
+
   var last = parseDateTime_(settings.get("Laatst verwerkt tot"));
   var lastText = last ? formatDateTime_(last) : "";
   var answer = ui.prompt(
@@ -144,25 +160,7 @@ function stap1BestellingenOphalen() {
     .setVerticalAlignment("top");
 
   var rows = orders.map(function (o) {
-    var party = parties.find(o.org);
-    var name = party ? party.name : o.org;
-    var mode = resolveMode_(party, o.mode);
-    var row = [
-      "Formulier",
-      o.tsText,
-      name,
-      party ? party.category : "",
-      o.boxes,
-      mode,
-      resolveAddress_(party, mode, ""),
-      o.chosen,
-      o.comment,
-      o.contact,
-      "",
-    ];
-    for (var i = 0; i < nFlav; i++) row.push("");
-    row.push(party ? "" : "Onbekende organisatie: voeg toe aan tabblad Partijen of kies de juiste naam.");
-    return row;
+    return formOrderRow_(o, parties, nFlav);
   });
   for (var m = 0; m < MANUAL_ROWS; m++) {
     var empty = ["Handmatig"];
@@ -199,6 +197,82 @@ function stap1BestellingenOphalen() {
   sheet.activate();
 
   ss.toast(orders.length + " bestelling(en) opgehaald. Vul eventueel eigen bestellingen aan en kies dan stap 2.", "Klaar", 8);
+}
+
+function formOrderRow_(o, parties, nFlav) {
+  var party = parties.find(o.org);
+  var mode = resolveMode_(party, o.mode);
+  var row = [
+    "Formulier",
+    o.tsText,
+    party ? party.name : o.org,
+    party ? party.category : "",
+    o.boxes,
+    mode,
+    resolveAddress_(party, mode, ""),
+    o.chosen,
+    o.comment,
+    o.contact,
+    "",
+  ];
+  for (var i = 0; i < nFlav; i++) row.push("");
+  row.push(party ? "" : "Onbekende organisatie: voeg toe aan tabblad Partijen of kies de juiste naam.");
+  return row;
+}
+
+/** Voegt nieuwe formulierbestellingen toe aan een bestaande ronde (boven de totaalregel). */
+function addFormOrdersToRound_(ss, sheet, settings, parties) {
+  var ui = SpreadsheetApp.getUi();
+  var formSheet = ss.getSheetByName(settings.get("Formulier-tabblad") || "Sheet1");
+  var round = readRound_(sheet);
+  // Vanaf het vroegste moment van deze ronde of het laatst verwerkte moment; dubbele worden overgeslagen.
+  var from = parseDateTime_(settings.get("Laatst verwerkt tot")) || new Date(2000, 0, 1);
+  round.orders.forEach(function (o) {
+    var d = parseDateTime_(o.ts);
+    if (d && d.getTime() - 1000 < from.getTime()) from = new Date(d.getTime() - 1000);
+  });
+  var present = {};
+  round.orders.forEach(function (o) {
+    if (o.src === "Formulier") present[String(o.ts)] = true;
+  });
+  var orders = readFormOrders_(formSheet, from).filter(function (o) {
+    return !present[o.tsText];
+  });
+  if (!orders.length) {
+    ui.alert("Geen nieuwe formulierbestellingen gevonden na " + formatDateTime_(from) + ".");
+    return;
+  }
+  var nFlav = round.flavors.length;
+  var rows = orders.map(function (o) {
+    return formOrderRow_(o, parties, nFlav);
+  });
+  var at = round.totalRows.length ? round.totalRows[0] : round.lastRow + 1;
+  sheet.insertRowsBefore(at, rows.length);
+  var range = sheet.getRange(at, 1, rows.length, rows[0].length);
+  range.setBackground(COLORS.check);
+  sheet.getRange(at, COL.TS, rows.length, 1).setNumberFormat("@");
+  range.setValues(rows);
+  sheet.getRange(at, COL.ORG, rows.length, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(parties.names(), true).setAllowInvalid(true).build()
+  );
+  sheet.getRange(at, COL.MODE, rows.length, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(MODES, true).setAllowInvalid(true).build()
+  );
+  sheet.getRange(3, 1).setValue(
+    orders.length + " bestelling(en) toegevoegd (geel). Pas eventueel handmatige regels aan en kies dan stap 2 en stap 3 (levering bijwerken)."
+  );
+  ui.alert(
+    "Toegevoegd",
+    orders.length + " nieuwe bestelling(en) toegevoegd (geel gemarkeerd):\n" +
+      orders
+        .map(function (o) {
+          return "• " + o.org + ": " + o.boxes + " dozen";
+        })
+        .join("\n") +
+      "\n\nWil je een handmatige bestelling aanpassen? Pas het aantal dozen of de smaken aan en wis de smaakgetallen van die regel.\n" +
+      "Kies daarna stap 2 (alleen nieuwe/gewijzigde regels) en stap 3 (levering bijwerken).",
+    ui.ButtonSet.OK
+  );
 }
 
 /** Leest het formuliertabblad: alle rijen met een geldig tijdstip ná `from`. */
@@ -275,8 +349,35 @@ function stap2SmakenVerdelen() {
 
   var noteCol = COL.FLAV + flavors.length;
   var applied = 0;
-  round.orders.forEach(function (o) {
-    var notes = [];
+
+  // Al verdeelde regels (smaken tellen op tot het aantal dozen) blijven staan, tenzij je kiest voor alles opnieuw.
+  var isDone = function (o) {
+    var sum = sumSplit_(o.split);
+    return sum > 0 && sum === Number(o.boxes);
+  };
+  var todo = round.orders;
+  var onlyChanged = false;
+  var doneCount = round.orders.filter(isDone).length;
+  if (doneCount) {
+    var open = round.orders.length - doneCount;
+    var keep = ui.alert(
+      "Smaken verdelen",
+      doneCount + " regel(s) zijn al verdeeld" + (open ? " en " + open + " regel(s) zijn nieuw of gewijzigd" : "") + ".\n\n" +
+        "Ja = alleen nieuwe/gewijzigde regels verdelen (je eerdere verdeling en aanpassingen blijven staan).\n" +
+        "Nee = alles opnieuw verdelen.",
+      ui.ButtonSet.YES_NO_CANCEL
+    );
+    if (keep === ui.Button.CANCEL || keep === ui.Button.CLOSE) return;
+    if (keep === ui.Button.YES) {
+      onlyChanged = true;
+      todo = round.orders.filter(function (o) {
+        return !isDone(o);
+      });
+    }
+  }
+
+  todo.forEach(function (o) {
+    var notes = onlyChanged ? ["Nieuw of gewijzigd."] : [];
     var party = parties.find(o.org);
     if (party) {
       o.org = party.name;
@@ -290,7 +391,7 @@ function stap2SmakenVerdelen() {
 
     var boxes = Number(o.boxes);
     var rowRange = sheet.getRange(o.row, 1, 1, noteCol);
-    rowRange.setBackground(o.src === "Handmatig" ? "#FAFAF7" : null);
+    rowRange.setBackground(onlyChanged ? COLORS.check : o.src === "Handmatig" ? "#FAFAF7" : null);
     if (!(boxes > 0) || Math.round(boxes) !== boxes) {
       notes.push("Aantal dozen ongeldig.");
       writeRow_(sheet, o, flavors, {}, notes);
@@ -385,7 +486,21 @@ function stap3Afronden() {
   var round = readRound_(sheet);
   var flavors = round.flavors;
 
-  if (String(sheet.getRange(1, 1).getValue()).indexOf("verwerkt") >= 0) {
+  var a1 = String(sheet.getRange(1, 1).getValue());
+  var prev = parseProcessed_(a1);
+  var update = false;
+  if (prev) {
+    var choice = ui.alert(
+      "Deze ronde is al verwerkt",
+      "Levering " + prev.dateText + " (" + prev.ref + ") staat al in het overzicht.\n\n" +
+        "JA = deze levering bijwerken: totalen, overzicht en dashboard worden aangepast, en je krijgt een wijzigingstekst voor Lazy.\n" +
+        "NEE = een tweede, nieuwe levering maken.\n" +
+        "ANNULEREN = niets doen.",
+      ui.ButtonSet.YES_NO_CANCEL
+    );
+    if (choice !== ui.Button.YES && choice !== ui.Button.NO) return;
+    update = choice === ui.Button.YES;
+  } else if (a1.indexOf("verwerkt") >= 0) {
     var again = ui.alert("Deze ronde is al verwerkt", "Nog een keer verwerken maakt een tweede leveringstabblad in het overzicht. Doorgaan?", ui.ButtonSet.YES_NO);
     if (again !== ui.Button.YES) return;
   }
@@ -419,20 +534,6 @@ function stap3Afronden() {
     return;
   }
 
-  // Leverdatum en -tijd.
-  var dateAnswer = ui.prompt("Gewenste leverdatum", "Op welke datum moet Lazy leveren? (dd-mm-jjjj)", ui.ButtonSet.OK_CANCEL);
-  if (dateAnswer.getSelectedButton() !== ui.Button.OK) return;
-  var deliveryDate = parseDateTime_(dateAnswer.getResponseText());
-  if (!deliveryDate) {
-    ui.alert("Deze datum begrijp ik niet. Gebruik bijvoorbeeld 8-12-2026.");
-    return;
-  }
-  var defaultTime = settings.get("Standaard levertijd") || "10.00 – 12.00";
-  var timeAnswer = ui.prompt("Levertijd", "Tussen welke tijden? Laat leeg voor: " + defaultTime, ui.ButtonSet.OK_CANCEL);
-  if (timeAnswer.getSelectedButton() !== ui.Button.OK) return;
-  var deliveryTime = timeAnswer.getResponseText().trim() || defaultTime;
-
-  var ref = (settings.get("Referentie-voorvoegsel") || "GFA-") + formatRefDate_(new Date());
   var lines = flavors
     .filter(function (f) {
       return perFlavor[f] > 0;
@@ -440,11 +541,45 @@ function stap3Afronden() {
     .map(function (f) {
       return { flavor: f, boxes: perFlavor[f] };
     });
+  var address = settings.get("Afleveradres");
+  var overviewLink = settings.get("Overzicht-spreadsheet");
+  var overview = overviewLink ? openSpreadsheet_(overviewLink) : null;
+  var deliveryDate, deliveryTime, ref, mail, checkMsg;
+
+  if (update) {
+    // Bestaande levering bijwerken: zelfde datum, tijd en referentie.
+    deliveryDate = parseDateTime_(prev.dateText);
+    ref = prev.ref;
+    var oldText = readMailTextFromRound_(sheet);
+    deliveryTime = parseDeliveryTime_(oldText) || settings.get("Standaard levertijd") || "10.00 – 12.00";
+    var before = parseOrderedFromMailText_(oldText);
+    if (!Object.keys(before).length && overview) {
+      var oldTab = overview.getSheetByName(formatShortDate_(deliveryDate));
+      if (oldTab) before = readDeliveryTab_(oldTab).ordered;
+    }
+    mail = buildLazyAmendment_(before, lines, deliveryDate, deliveryTime, address, ref);
+    checkMsg = "Controle: " + totalBoxes + " dozen in de verdeling = " + mailTotal + " dozen in de nieuwe totale bestelling ✓ (was " + mail.oldTotal + ", verschil " + signed_(mail.newTotal - mail.oldTotal) + ")";
+  } else {
+    // Leverdatum en -tijd.
+    var dateAnswer = ui.prompt("Gewenste leverdatum", "Op welke datum moet Lazy leveren? (dd-mm-jjjj)", ui.ButtonSet.OK_CANCEL);
+    if (dateAnswer.getSelectedButton() !== ui.Button.OK) return;
+    deliveryDate = parseDateTime_(dateAnswer.getResponseText());
+    if (!deliveryDate) {
+      ui.alert("Deze datum begrijp ik niet. Gebruik bijvoorbeeld 8-12-2026.");
+      return;
+    }
+    var defaultTime = settings.get("Standaard levertijd") || "10.00 – 12.00";
+    var timeAnswer = ui.prompt("Levertijd", "Tussen welke tijden? Laat leeg voor: " + defaultTime, ui.ButtonSet.OK_CANCEL);
+    if (timeAnswer.getSelectedButton() !== ui.Button.OK) return;
+    deliveryTime = timeAnswer.getResponseText().trim() || defaultTime;
+    ref = (settings.get("Referentie-voorvoegsel") || "GFA-") + formatRefDate_(new Date());
+    mail = buildLazyEmail_(lines, totalBoxes, deliveryDate, deliveryTime, address, ref);
+    checkMsg = "Controle: " + totalBoxes + " dozen in de verdeling = " + mailTotal + " dozen in de tekst voor Lazy ✓";
+  }
 
   // Document 2: tekst voor de mail aan Lazy (om te kopiëren), ook bewaard in het ronde-tabblad.
-  var mail = buildLazyEmail_(lines, totalBoxes, deliveryDate, deliveryTime, settings.get("Afleveradres"), ref);
-  var mailText = "Onderwerp: " + mail.subject + "\n\n" + mail.text;
-  writeMailTextToRound_(sheet, mailText);
+  var mailText = mail.noChange ? mail.text : "Onderwerp: " + mail.subject + "\n\n" + mail.text;
+  if (!mail.noChange) writeMailTextToRound_(sheet, mailText);
 
   // Document 1 als los Excel-bestand.
   var label = formatDate_(deliveryDate);
@@ -452,10 +587,8 @@ function stap3Afronden() {
 
   // Document 3: overzicht + dashboard.
   var overviewMsg = "";
-  var overviewLink = settings.get("Overzicht-spreadsheet");
-  if (overviewLink) {
-    var overview = openSpreadsheet_(overviewLink);
-    var tabName = writeToOverview_(overview, {
+  if (overview) {
+    var data = {
       deliveryDate: deliveryDate,
       ref: ref,
       lines: lines,
@@ -464,9 +597,10 @@ function stap3Afronden() {
       roundName: sheet.getName(),
       settings: settings,
       bestelsheetUrl: ss.getUrl(),
-    });
+    };
+    var tabName = update ? updateOverview_(overview, data) : writeToOverview_(overview, data);
     buildDashboard_(overview);
-    overviewMsg = "✓ Overzicht: tabblad '" + tabName + "', Totalen, Overzicht en Dashboard bijgewerkt.\n   " + overview.getUrl();
+    overviewMsg = "✓ Overzicht: tabblad '" + tabName + "', Totalen, Overzicht en Dashboard " + (update ? "bijgewerkt (zelfde levering)." : "bijgewerkt.") + "\n   " + overview.getUrl();
   } else {
     overviewMsg = "! Overzicht niet bijgewerkt: vul in Instellingen de link naar het overzicht in en kies dan opnieuw stap 3 (of werk het met de hand bij).";
   }
@@ -480,11 +614,11 @@ function stap3Afronden() {
   });
   if (newest) settings.set("Laatst verwerkt tot", formatDateTime_(newest));
 
-  sheet.getRange(1, 1).setValue("Bestelronde " + sheet.getName().replace(ROUND_PREFIX, "") + " – verwerkt op " + formatDateTime_(new Date()) + " (levering " + label + ", " + ref + ")");
+  sheet.getRange(1, 1).setValue("Bestelronde " + sheet.getName().replace(ROUND_PREFIX, "") + " – " + (update ? "bijgewerkt" : "verwerkt") + " op " + formatDateTime_(new Date()) + " (levering " + label + ", " + ref + ")");
   sheet.getRange(3, 1).setValue("Verwerkt: de tekst voor Lazy staat onderaan dit tabblad, de levering staat in het overzicht.");
 
   showDoneDialog_({
-    check: "Controle: " + totalBoxes + " dozen in de verdeling = " + mailTotal + " dozen in de tekst voor Lazy ✓",
+    check: checkMsg,
     mailText: mailText,
     exportUrl: exportUrl,
     overviewMsg: overviewMsg,
@@ -505,6 +639,104 @@ function writeMailTextToRound_(sheet, text) {
   cell.merge();
   sheet.getRange(row + 1, 1).setNumberFormat("@").setValue(text).setWrap(true).setVerticalAlignment("top");
   sheet.setRowHeight(row + 1, 21 * (text.split("\n").length + 1));
+}
+
+/** Leest de eerder bewaarde tekst voor Lazy uit het ronde-tabblad ("" als die er niet is). */
+function readMailTextFromRound_(sheet) {
+  var label = "Tekst voor Lazy (kopiëren en in je e-mail plakken):";
+  var colA = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues();
+  for (var i = colA.length - 1; i >= 0; i--) {
+    if (String(colA[i][0]) === label) return String(sheet.getRange(i + 2, 1).getValue());
+  }
+  return "";
+}
+
+/** "Bestelronde … – verwerkt op … (levering 08-12-2026, GFA-261202)" → { dateText, ref }. */
+function parseProcessed_(a1) {
+  var m = /\(levering (\d{1,2}-\d{1,2}-\d{4}), ([^)]+)\)/.exec(String(a1 || ""));
+  return m ? { dateText: m[1], ref: m[2].trim() } : null;
+}
+
+/** Levertijd uit een eerdere tekst voor Lazy ("… tussen 10.00 – 12.00:"). */
+function parseDeliveryTime_(text) {
+  var m = /tussen (.+?)[:.]?[ \t]*$/m.exec(String(text || ""));
+  return m ? m[1].trim() : "";
+}
+
+/** Besteld per smaak uit een eerdere tekst voor Lazy. Bij een wijzigingstekst telt de nieuwe totale bestelling. */
+function parseOrderedFromMailText_(text) {
+  text = String(text || "");
+  var marker = "Nieuwe totale bestelling:";
+  var i = text.lastIndexOf(marker);
+  if (i >= 0) text = text.slice(i + marker.length);
+  var out = {};
+  var re = /^\s*(\d+) × (.+?)\s*$/gm;
+  var m;
+  while ((m = re.exec(text))) out[m[2]] = (out[m[2]] || 0) + Number(m[1]);
+  return out;
+}
+
+function signed_(n) {
+  return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+}
+
+/** Wijzigingstekst voor Lazy: verschil per smaak plus de nieuwe totale bestelling. */
+function buildLazyAmendment_(before, lines, deliveryDate, deliveryTime, address, ref) {
+  var dateLong = WEEKDAYS[deliveryDate.getDay()] + " " + deliveryDate.getDate() + " " + MONTHS_LONG[deliveryDate.getMonth()] + " " + deliveryDate.getFullYear();
+  var now = {};
+  var newTotal = 0;
+  lines.forEach(function (l) {
+    now[l.flavor] = l.boxes;
+    newTotal += l.boxes;
+  });
+  var oldTotal = 0;
+  Object.keys(before).forEach(function (f) {
+    oldTotal += before[f];
+  });
+  var order = lines.map(function (l) {
+    return l.flavor;
+  });
+  Object.keys(before).forEach(function (f) {
+    if (order.indexOf(f) < 0) order.push(f);
+  });
+  var diffs = [];
+  order.forEach(function (f) {
+    var d = (now[f] || 0) - (before[f] || 0);
+    if (d) diffs.push({ flavor: f, diff: d });
+  });
+  if (!diffs.length) {
+    return {
+      noChange: true,
+      oldTotal: oldTotal,
+      newTotal: newTotal,
+      subject: "",
+      text: "Geen verschil per smaak met de eerdere bestelling (" + ref + "): er hoeft niets naar Lazy. Het overzicht is wel bijgewerkt.",
+    };
+  }
+  var subject = "Wijziging bestelling Goodness for All – levering " + formatDate_(deliveryDate) + " (" + ref + ")";
+  var text =
+    "Beste team van Lazy,\n\n" +
+    "Op onze bestelling met referentie " + ref + " zijn nog wijzigingen gekomen. Willen jullie de bestelling als volgt aanpassen?\n" +
+    "De gewenste levering blijft " + dateLong + " tussen " + deliveryTime + ".\n\n" +
+    "Wijziging:\n" +
+    diffs
+      .map(function (d) {
+        return "  " + signed_(d.diff) + " × " + d.flavor;
+      })
+      .join("\n") +
+    "\n  ----------------\n  Totaal: " + signed_(newTotal - oldTotal) + " dozen\n\n" +
+    "Nieuwe totale bestelling:\n" +
+    lines
+      .map(function (l) {
+        return "  " + l.boxes + " × " + l.flavor;
+      })
+      .join("\n") +
+    "\n  ----------------\n  Totaal: " + newTotal + " dozen (was " + oldTotal + ")\n\n" +
+    (address ? "Afleveradres: " + address + "\n" : "") +
+    "Referentie: " + ref + "\n\n" +
+    "Willen jullie de gewijzigde bestelling bevestigen?\n\n" +
+    "Met vriendelijke groet,\n\nGoodness for All";
+  return { noChange: false, oldTotal: oldTotal, newTotal: newTotal, subject: subject, text: text };
 }
 
 /** Eindscherm met de mailtekst in een kopieerbaar vak. */
@@ -585,11 +817,63 @@ function exportRoundAsFile_(sheet, title) {
 function writeToOverview_(ss, data) {
   var name = uniqueSheetName_(ss, formatShortDate_(data.deliveryDate));
   ensureOverviewParties_(ss, data.orders, data.parties);
+  var partyRows = aggregateParties_(data.orders);
+  var pos = createDeliveryTab_(ss, name, data, partyRows);
+  var totalenRow = addTotalenRow_(ss, name, pos);
+  addOverzichtColumns_(ss, name, pos, totalenRow, partyRows, data.parties);
+  SpreadsheetApp.flush();
+  return name;
+}
 
-  // Partijen samenvoegen (één regel per organisatie), grootste eerst.
+/**
+ * Werkt een bestaande levering bij (zelfde tabblad, zelfde regel in Totalen, zelfde kolommen in Overzicht).
+ * Factuurgegevens, ordernummer, prijzen en transportkosten die je al had ingevuld blijven staan.
+ */
+function updateOverview_(ss, data) {
+  var name = formatShortDate_(data.deliveryDate);
+  var existing = ss.getSheetByName(name);
+  if (!existing) return writeToOverview_(ss, data);
+  ensureOverviewParties_(ss, data.orders, data.parties);
+  var partyRows = aggregateParties_(data.orders);
+  var pos = createDeliveryTab_(ss, name, data, partyRows, existing);
+
+  var tot = ss.getSheetByName("Totalen");
+  if (!tot) throw new Error("Tabblad 'Totalen' ontbreekt in het overzicht.");
+  var colA = tot.getRange(1, 1, tot.getLastRow(), 1).getDisplayValues().map(function (r) {
+    return String(r[0]).trim();
+  });
+  var totalenRow = colA.indexOf(name) + 1;
+  if (totalenRow) writeTotalenRow_(tot, totalenRow, name, pos);
+  else totalenRow = addTotalenRow_(ss, name, pos);
+
+  var ov = ss.getSheetByName("Overzicht");
+  if (!ov) throw new Error("Tabblad 'Overzicht' ontbreekt in het overzicht.");
+  addOverzichtParties_(ov, partyRows, data.parties);
+  var names = ov.getRange(1, 1, ov.getLastRow(), 1).getValues().map(function (r) {
+    return String(r[0]).trim();
+  });
+  var headerRow = names.indexOf("Partij") + 1;
+  var headers = ov.getRange(headerRow, 1, 1, ov.getLastColumn()).getDisplayValues()[0];
+  var c1 = 0;
+  for (var c = headers.length; c >= 1; c--) if (String(headers[c - 1]).trim() === name) c1 = c;
+  if (!c1) {
+    addOverzichtColumns_(ss, name, pos, totalenRow, partyRows, data.parties);
+  } else {
+    var lastRow = ov.getLastRow();
+    var formulas = ov.getRange(1, c1, lastRow, 1).getFormulas();
+    for (var r = headerRow + 2; r <= lastRow; r++) {
+      if (formulas[r - 1][0].indexOf("SUMIFS(") >= 0) ov.getRange(r, c1, 1, 2).setFormulas([overzichtPartyFormulas_(name, pos, r)]);
+    }
+  }
+  SpreadsheetApp.flush();
+  return name;
+}
+
+/** Eén regel per organisatie, grootste eerst. */
+function aggregateParties_(orders) {
   var byOrg = {};
   var order = [];
-  data.orders.forEach(function (o) {
+  orders.forEach(function (o) {
     if (!byOrg[o.org]) {
       byOrg[o.org] = { name: o.org, boxes: 0, modes: [] };
       order.push(o.org);
@@ -597,19 +881,40 @@ function writeToOverview_(ss, data) {
     byOrg[o.org].boxes += Number(o.boxes);
     if (o.mode && byOrg[o.org].modes.indexOf(o.mode) < 0) byOrg[o.org].modes.push(o.mode);
   });
-  var partyRows = order
+  return order
     .map(function (k) {
       return byOrg[k];
     })
     .sort(function (a, b) {
       return b.boxes - a.boxes;
     });
+}
 
-  var pos = createDeliveryTab_(ss, name, data, partyRows);
-  var totalenRow = addTotalenRow_(ss, name, pos);
-  addOverzichtColumns_(ss, name, pos, totalenRow, partyRows, data.parties);
-  SpreadsheetApp.flush();
-  return name;
+/** Leest uit een leveringstabblad wat je met de hand kunt hebben ingevuld. */
+function readDeliveryTab_(sh) {
+  var values = sh.getDataRange().getValues();
+  var out = { info: {}, ordered: {}, invoiced: {}, prices: {}, notes: {}, transport: null };
+  for (var i = 2; i < Math.min(values.length, 9); i++) {
+    if (values[i][0]) out.info[String(values[i][0]).trim()] = values[i][1];
+  }
+  var start = -1;
+  for (var j = 0; j < values.length; j++) {
+    var a = String(values[j][0]).trim();
+    if (start < 0) {
+      if (a === "Smaak") start = j + 1;
+      continue;
+    }
+    if (a === "Transportkosten") {
+      out.transport = values[j][5];
+      break;
+    }
+    if (!a || a === "Totaal") break;
+    out.ordered[a] = Number(values[j][1]) || 0;
+    out.invoiced[a] = values[j][2];
+    out.prices[a] = values[j][4];
+    out.notes[a] = values[j][6];
+  }
+  return out;
 }
 
 /** Voegt organisaties die nog niet in Partijen (overzicht) staan onderaan toe. */
@@ -628,11 +933,21 @@ function ensureOverviewParties_(ss, orders, parties) {
   });
 }
 
-function createDeliveryTab_(ss, name, data, partyRows) {
-  var partijen = ss.getSheetByName("Partijen");
-  var index = partijen ? partijen.getIndex() - 1 : ss.getNumSheets();
-  var sh = ss.insertSheet(name, index);
+function createDeliveryTab_(ss, name, data, partyRows, existing) {
+  var keep = existing ? readDeliveryTab_(existing) : null;
+  var sh;
+  if (existing) {
+    sh = existing;
+    sh.clear();
+  } else {
+    var partijen = ss.getSheetByName("Partijen");
+    var index = partijen ? partijen.getIndex() - 1 : ss.getNumSheets();
+    sh = ss.insertSheet(name, index);
+  }
   var price = Number(data.settings.get("Prijs per doos (excl. btw)")) || 16;
+  var kept = function (label, fallback) {
+    return keep && keep.info[label] !== undefined && keep.info[label] !== "" ? keep.info[label] : fallback;
+  };
   var vals = [];
   var put = function (r, c, v) {
     sh.getRange(r, c).setValue(v);
@@ -644,8 +959,8 @@ function createDeliveryTab_(ss, name, data, partyRows) {
   put(1, 1, "Levering " + data.deliveryDate.getDate() + " " + MONTHS_LONG[data.deliveryDate.getMonth()] + " " + data.deliveryDate.getFullYear());
   var info = [
     ["Leverdatum", formatDate_(data.deliveryDate)],
-    ["Factuur", "Nog niet ontvangen"],
-    ["Ordernummer Lazy", ""],
+    ["Factuur", kept("Factuur", "Nog niet ontvangen")],
+    ["Ordernummer Lazy", kept("Ordernummer Lazy", "")],
     ["Referentie", data.ref],
     ["Afleveradres", data.settings.get("Afleveradres") || "Hotspot Hutspot, Brugwachter 8, 3034 KD Rotterdam"],
     ["Bron verdeling", "Bestelsheet, tabblad '" + data.roundName + "'"],
@@ -656,16 +971,19 @@ function createDeliveryTab_(ss, name, data, partyRows) {
   sh.getRange(11, 1, 1, 7).setValues([["Smaak", "Besteld", "Gefactureerd", "Geleverd (verdeellijst)", "Prijs per doos", "Bedrag excl. btw", "Notitie"]]);
   var r = 12;
   data.lines.forEach(function (l, i) {
-    vals = [l.flavor, l.boxes, l.boxes, l.boxes, price];
+    var p = keep && Number(keep.prices[l.flavor]) > 0 ? Number(keep.prices[l.flavor]) : price;
+    vals = [l.flavor, l.boxes, l.boxes, l.boxes, p];
     sh.getRange(r, 1, 1, 5).setValues([vals]);
     formula(r, 6, "=C" + r + "*E" + r);
-    if (i === 0) put(r, 7, "Voorlopig: gefactureerd en geleverd = besteld, prijs = standaardprijs. Bijwerken na de factuur.");
+    var note = keep && keep.notes[l.flavor] ? keep.notes[l.flavor] : "";
+    if (i === 0 && !note) note = "Voorlopig: gefactureerd en geleverd = besteld, prijs = standaardprijs. Bijwerken na de factuur.";
+    if (note) put(r, 7, note);
     r++;
   });
   var flavorFirst = 12;
   var flavorLast = r - 1;
   put(r, 1, "Transportkosten");
-  put(r, 6, 0);
+  put(r, 6, keep && Number(keep.transport) ? Number(keep.transport) : 0);
   var transportRow = r;
   r++;
   var totRow = r;
@@ -751,6 +1069,19 @@ function addTotalenRow_(ss, name, pos) {
   sh.insertRowBefore(totalRow);
   var r = totalRow;
   totalRow++;
+  writeTotalenRow_(sh, r, name, pos);
+  sh.getRange(r - 1, 1, 1, 10).copyFormatToRange(sh, 1, 10, r, r);
+  var totals = ["Totaal"];
+  for (var c = 2; c <= 10; c++) {
+    var L = columnLetter_(c);
+    totals.push("=SUM(" + L + (headerRow + 1) + ":" + L + (totalRow - 1) + ")");
+  }
+  setMixed_(sh.getRange(totalRow, 1), [totals]);
+  return r;
+}
+
+/** Schrijft de formules van één leveringsregel in Totalen. */
+function writeTotalenRow_(sh, r, name, pos) {
   var t = quoteSheet_(name);
   var range = function (col, a, b) {
     return t + "!$" + col + "$" + a + ":$" + col + "$" + b;
@@ -767,30 +1098,62 @@ function addTotalenRow_(ss, name, pos) {
     "=SUMIF(Facturen!$F:$F,A" + r + ",Facturen!$H:$H)",
     "=SUMIF(Facturen!$F:$F,A" + r + ",Facturen!$I:$I)",
   ]]);
-  sh.getRange(r - 1, 1, 1, 10).copyFormatToRange(sh, 1, 10, r, r);
-  var totals = ["Totaal"];
-  for (var c = 2; c <= 10; c++) {
-    var L = columnLetter_(c);
-    totals.push("=SUM(" + L + (headerRow + 1) + ":" + L + (totalRow - 1) + ")");
-  }
-  setMixed_(sh.getRange(totalRow, 1), [totals]);
-  return r;
 }
 
 /** Voegt in Overzicht twee kolommen (Commercieel / Impact) toe voor de nieuwe levering. */
 function addOverzichtColumns_(ss, name, pos, totalenRow, partyRows, parties) {
   var sh = ss.getSheetByName("Overzicht");
   if (!sh) throw new Error("Tabblad 'Overzicht' ontbreekt in het overzicht.");
+  addOverzichtParties_(sh, partyRows, parties);
+
+  // Twee kolommen achteraan toevoegen.
   var lastRow = sh.getLastRow();
-  var colA = function () {
-    return sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(function (r) {
+  var lastCol = sh.getLastColumn();
+  sh.insertColumnsAfter(lastCol, 2);
+  var c1 = lastCol + 1;
+  var c2 = lastCol + 2;
+  sh.getRange(1, lastCol - 1, lastRow, 2).copyFormatToRange(sh, c1, c2, 1, lastRow);
+  var names = sh.getRange(1, 1, lastRow, 1).getValues().map(function (r) {
+    return String(r[0]).trim();
+  });
+  var headerRow = names.indexOf("Partij") + 1;
+  sh.getRange(headerRow, c1).setNumberFormat("@").setValue(name);
+  sh.getRange(headerRow + 1, c1, 1, 2).setValues([["Commercieel", "Impact"]]);
+
+  var prev = sh.getRange(1, lastCol - 1, lastRow, 2).getFormulas();
+  var lastLetter = columnLetter_(c2);
+  for (var r = headerRow + 2; r <= lastRow; r++) {
+    var f1 = prev[r - 1][0];
+    var f2 = prev[r - 1][1];
+    if (!f1 && !f2) continue;
+    if (f1.indexOf("SUMIFS(") >= 0) {
+      sh.getRange(r, c1, 1, 2).setFormulas([overzichtPartyFormulas_(name, pos, r)]);
+      var bf = sh.getRange(r, 2).getFormula();
+      if (/^=SUM\(C\d+:[A-Z]+\d+\)$/.test(bf)) sh.getRange(r, 2).setFormula("=SUM(C" + r + ":" + lastLetter + r + ")");
+    } else {
+      // Subtotalen, totaal en controle: zelfde formule als de vorige levering, twee kolommen verder,
+      // en verwijzingen naar Totalen naar de regel van deze levering.
+      sh.getRange(r, c1, 1, 2).setFormulas([[shiftFormula_(f1, 2, totalenRow), shiftFormula_(f2, 2, totalenRow)]]);
+    }
+  }
+}
+
+/** SUMIFS-formules (Commercieel, Impact) voor één partijregel in Overzicht. */
+function overzichtPartyFormulas_(name, pos, r) {
+  var t = quoteSheet_(name);
+  var rng = function (col) {
+    return t + "!$" + col + "$" + pos.partyFirst + ":$" + col + "$" + pos.partyLast;
+  };
+  var base = "=SUMIFS(" + rng("D") + "," + rng("A") + ",$A" + r + "," + rng("B") + ',"';
+  return [base + 'Zakelijk")', base + 'Impact")'];
+}
+
+/** Nieuwe organisaties als regel toevoegen in het juiste blok van Overzicht. */
+function addOverzichtParties_(sh, partyRows, parties) {
+  partyRows.forEach(function (p) {
+    var names = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(function (r) {
       return String(r[0]).trim();
     });
-  };
-
-  // 1. Nieuwe organisaties als regel toevoegen in het juiste blok.
-  partyRows.forEach(function (p) {
-    var names = colA();
     if (names.indexOf(p.name) >= 0) return;
     var party = parties.find(p.name);
     var zakelijk = party && party.category === "Zakelijk";
@@ -804,44 +1167,46 @@ function addOverzichtColumns_(ss, name, pos, totalenRow, partyRows, parties) {
     sh.getRange(subRow - 1, 1, 1, lastCol).copyFormatToRange(sh, 1, lastCol, subRow, subRow);
     fixSubtotalRow_(sh, subRow + 1, lastCol);
   });
+}
 
-  // 2. Twee kolommen achteraan toevoegen.
-  lastRow = sh.getLastRow();
-  var lastCol = sh.getLastColumn();
-  sh.insertColumnsAfter(lastCol, 2);
-  var c1 = lastCol + 1;
-  var c2 = lastCol + 2;
-  sh.getRange(1, lastCol - 1, lastRow, 2).copyFormatToRange(sh, c1, c2, 1, lastRow);
-  var names = colA();
-  var headerRow = names.indexOf("Partij") + 1;
-  sh.getRange(headerRow, c1).setNumberFormat("@").setValue(name);
-  sh.getRange(headerRow + 1, c1, 1, 2).setValues([["Commercieel", "Impact"]]);
+/**
+ * Verschuift een A1-formule een aantal kolommen naar rechts (alleen relatieve kolommen in hetzelfde tabblad)
+ * en laat verwijzingen naar Totalen wijzen naar regel totalenRow.
+ */
+function shiftFormula_(f, delta, totalenRow) {
+  if (!f) return "";
+  var parts = f.split(/("[^"]*")/);
+  return parts
+    .map(function (part, i) {
+      if (i % 2) return part; // tekst tussen aanhalingstekens niet aanpassen
+      var out = "";
+      var re = /((?:'[^']+'|[A-Za-z_][A-Za-z0-9_.]*)!)?(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])/g;
+      var last = 0;
+      var m;
+      while ((m = re.exec(part))) {
+        var before = m.index > 0 ? part.charAt(m.index - 1) : "";
+        if (/[A-Za-z0-9_.]/.test(before)) continue; // deel van een naam
+        out += part.slice(last, m.index);
+        var sheetRef = m[1] || "";
+        var col = m[3];
+        var row = m[5];
+        if (sheetRef) {
+          if (/^'?Totalen'?!$/.test(sheetRef) && totalenRow) row = String(totalenRow);
+        } else if (!m[2]) {
+          col = columnLetter_(columnIndex_(col) + delta);
+        }
+        out += sheetRef + m[2] + col + m[4] + row;
+        last = re.lastIndex;
+      }
+      return out + part.slice(last);
+    })
+    .join("");
+}
 
-  var prev = sh.getRange(1, lastCol - 1, lastRow, 2).getFormulasR1C1();
-  var t = quoteSheet_(name);
-  var rng = function (col) {
-    return t + "!$" + col + "$" + pos.partyFirst + ":$" + col + "$" + pos.partyLast;
-  };
-  var lastLetter = columnLetter_(c2);
-  for (var r = headerRow + 2; r <= lastRow; r++) {
-    var f1 = prev[r - 1][0];
-    var f2 = prev[r - 1][1];
-    if (!f1 && !f2) continue;
-    if (f1.indexOf("SUMIFS(") >= 0) {
-      var base = "=SUMIFS(" + rng("D") + "," + rng("A") + ",$A" + r + "," + rng("B") + ',"';
-      sh.getRange(r, c1, 1, 2).setFormulas([[base + 'Zakelijk")', base + 'Impact")']]);
-      var bf = sh.getRange(r, 2).getFormula();
-      if (/^=SUM\(C\d+:[A-Z]+\d+\)$/.test(bf)) sh.getRange(r, 2).setFormula("=SUM(C" + r + ":" + lastLetter + r + ")");
-    } else {
-      // Subtotalen, totaal en controle: zelfde formule als de vorige levering, één kolom verder.
-      var fixTotalen = function (f) {
-        return f.replace(/Totalen!R\d+C(\d+)/g, function (m, col) {
-          return "Totalen!R" + totalenRow + "C" + col;
-        });
-      };
-      sh.getRange(r, c1, 1, 2).setFormulasR1C1([[fixTotalen(f1), fixTotalen(f2)]]);
-    }
-  }
+function columnIndex_(letters) {
+  var n = 0;
+  for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return n;
 }
 
 function fixSubtotalRow_(sh, subRow, lastCol) {
@@ -1550,6 +1915,11 @@ if (typeof module !== "undefined") {
     formatShortDate_: formatShortDate_,
     cumulativePoints_: cumulativePoints_,
     buildLazyEmail_: buildLazyEmail_,
+    buildLazyAmendment_: buildLazyAmendment_,
+    parseProcessed_: parseProcessed_,
+    parseDeliveryTime_: parseDeliveryTime_,
+    parseOrderedFromMailText_: parseOrderedFromMailText_,
+    shiftFormula_: shiftFormula_,
     resolveMode_: resolveMode_,
     resolveAddress_: resolveAddress_,
     columnLetter_: columnLetter_,

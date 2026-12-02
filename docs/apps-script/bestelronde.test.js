@@ -217,6 +217,61 @@ test("mail aan Lazy: leverdatum, tijd, totalen", () => {
   assert.match(mail.subject, /GFA-261202/);
 });
 
+test("al verwerkte ronde herkennen", () => {
+  assert.deepEqual(
+    g.parseProcessed_("Bestelronde 02-12-2026 – verwerkt op 02-12-2026 10:32:58 (levering 08-12-2026, GFA-261202)"),
+    { dateText: "08-12-2026", ref: "GFA-261202" }
+  );
+  assert.equal(g.parseProcessed_("Bestelronde 02-12-2026"), null);
+});
+
+test("wijzigingstekst: verschil per smaak en nieuwe totale bestelling", () => {
+  const first = g.buildLazyEmail_(
+    [
+      { flavor: "Tikka Masala", boxes: 77 },
+      { flavor: "Thai Green Curry", boxes: 33 },
+      { flavor: "Risotto Funghi", boxes: 3 },
+    ],
+    113,
+    g.parseDateTime_("8-12-2026"),
+    "10.00 – 12.00",
+    "Hotspot Hutspot",
+    "GFA-261202"
+  );
+  const before = g.parseOrderedFromMailText_(first.text);
+  assert.deepEqual(before, { "Tikka Masala": 77, "Thai Green Curry": 33, "Risotto Funghi": 3 });
+  assert.equal(g.parseDeliveryTime_(first.text), "10.00 – 12.00");
+
+  const lines = [
+    { flavor: "Tikka Masala", boxes: 79 },
+    { flavor: "Thai Green Curry", boxes: 33 },
+    { flavor: "Korean Noodles", boxes: 4 },
+  ];
+  const amend = g.buildLazyAmendment_(before, lines, g.parseDateTime_("8-12-2026"), "10.00 – 12.00", "Hotspot Hutspot", "GFA-261202");
+  assert.match(amend.subject, /Wijziging.*GFA-261202/);
+  assert.match(amend.text, /\+2 × Tikka Masala/);
+  assert.match(amend.text, /\+4 × Korean Noodles/);
+  assert.match(amend.text, /−3 × Risotto Funghi/);
+  assert.doesNotMatch(amend.text, /× Thai Green Curry\n.*Totaal: \+/);
+  assert.match(amend.text, /Totaal: \+3 dozen/);
+  assert.match(amend.text, /Totaal: 116 dozen \(was 113\)/);
+  assert.match(amend.text, /blijft dinsdag 8 december 2026 tussen 10\.00 – 12\.00/);
+  // Een tweede wijziging leest de nieuwe totale bestelling, niet de verschillen.
+  assert.deepEqual(g.parseOrderedFromMailText_(amend.text), { "Tikka Masala": 79, "Thai Green Curry": 33, "Korean Noodles": 4 });
+  assert.equal(g.parseDeliveryTime_(amend.text), "10.00 – 12.00");
+  const same = g.buildLazyAmendment_(g.parseOrderedFromMailText_(amend.text), lines, g.parseDateTime_("8-12-2026"), "10.00 – 12.00", "", "GFA-261202");
+  assert.equal(same.noChange, true);
+});
+
+test("Overzicht: formules twee kolommen opschuiven, Totalen naar de nieuwe regel", () => {
+  assert.equal(g.shiftFormula_("=SUM(S7:S24)", 2, 14), "=SUM(U7:U24)");
+  assert.equal(g.shiftFormula_("=Totalen!E13-S36", 2, 14), "=Totalen!E14-U36");
+  assert.equal(g.shiftFormula_("=S25+T25", 2, 14), "=U25+V25");
+  assert.equal(g.shiftFormula_("=$B7+S7", 2, 14), "=$B7+U7");
+  assert.equal(g.shiftFormula_('=IF(S7>0,"A1",LOG10(S8))', 2, 14), '=IF(U7>0,"A1",LOG10(U8))');
+  assert.equal(g.shiftFormula_("='8 dec 2026'!D40+Z5", 2, 14), "='8 dec 2026'!D40+AB5");
+});
+
 test("kolomletters", () => {
   assert.equal(g.columnLetter_(1), "A");
   assert.equal(g.columnLetter_(22), "V");

@@ -12,6 +12,35 @@ menu **🍲 Goodness for All** toe. Elke bestelronde bestaat uit drie klikken:
 Daarna onthoudt het script het tijdstip van de laatste verwerkte bestelling.
 Volgende keer worden alleen bestellingen ná dat moment opgehaald.
 
+## Een levering aanvullen of wijzigen (na stap 3)
+
+Komt er na het versturen nog een bestelling bij, of wil je een bestelling
+aanpassen? Dan werk je dezelfde levering bij. Er komt geen nieuwe levering bij.
+
+1. Ga naar het tabblad van die ronde, bijvoorbeeld `Ronde 02-12-2026`.
+2. Kies **1. Bestellingen ophalen** en klik op **Ja** (toevoegen aan deze
+   ronde). Nieuwe formulierbestellingen komen geel gemarkeerd boven de
+   totaalregel.
+3. Pas zelf je handmatige bestellingen aan:
+   - **Ander aantal dozen**: pas het aantal aan. De smaken worden in stap 2
+     opnieuw verdeeld.
+   - **Andere smaken**: pas de smaken aan en **wis de smaakgetallen** van die
+     regel.
+   - **Nieuwe handmatige bestelling**: vul een lege regel in.
+4. Kies **2. Smaken verdelen** en klik op **Ja**. Alleen nieuwe en gewijzigde
+   regels worden verdeeld; je eerdere verdeling blijft staan.
+5. Kies **3. Lazy-mail + overzicht** en klik op **Ja** (deze levering
+   bijwerken). Er wordt niet opnieuw om datum en tijd gevraagd. Het script:
+   - werkt het bestaande leveringstabblad, de regel in Totalen, de kolommen in
+     Overzicht en het Dashboard bij;
+   - laat factuur, ordernummer, prijzen en transportkosten staan die je al had
+     ingevuld;
+   - maakt een **wijzigingstekst voor Lazy** met het verschil per smaak
+     (+/−) en de nieuwe totale bestelling, met dezelfde referentie.
+
+Is er per smaak niets veranderd, dan meldt het script dat er niets naar Lazy
+hoeft.
+
 ## Eenmalig installeren
 
 ### A. Het overzicht omzetten naar Google Sheets
