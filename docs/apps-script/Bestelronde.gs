@@ -934,6 +934,18 @@ function distributionRemark_(o) {
   return parts.join(" · ");
 }
 
+// Kleuren verdeellijst: leveringen om en om lichtgroen / lichtblauw, ophalen neongeel, blijft roze.
+var DIST_COLORS = { delivery: ["#D9F2D9", "#D6E9F8"], Ophalen: "#FFFF66", Blijft: "#F8C8DC" };
+
+/** Achtergrondkleur per regel van de verdeellijst. */
+function distributionRowColors_(sorted) {
+  var n = 0;
+  return sorted.map(function (o) {
+    if (DIST_COLORS[o.mode]) return DIST_COLORS[o.mode];
+    return DIST_COLORS.delivery[n++ % 2]; // Levering en Reinout brengt
+  });
+}
+
 /** Maakt de verdeellijst als losse Google Sheet en geeft { url, xlsx } terug. */
 function createDistributionFile_(orders, lines, info) {
   var g = buildDistributionGrid_(orders, lines, info);
@@ -953,10 +965,14 @@ function createDistributionFile_(orders, lines, info) {
   table.setBorder(true, true, true, true, true, true, "#BBBBBB", SpreadsheetApp.BorderStyle.SOLID);
   sh.getRange(g.headerRow, 5, g.checkRow - g.headerRow + 1, g.fcl - 4 + 1).setHorizontalAlignment("center");
   sh.getRange(g.headerRow, g.fcl + 3, g.last - g.headerRow + 1, 1).setHorizontalAlignment("center");
-  var fills = { Ophalen: "#FBF6EC", Blijft: "#F2F2F2" };
-  g.sorted.forEach(function (o, i) {
-    if (fills[o.mode]) sh.getRange(g.first + i, 1, 1, g.width).setBackground(fills[o.mode]);
-  });
+  var colors = distributionRowColors_(g.sorted);
+  sh.getRange(g.first, 1, colors.length, g.width).setBackgrounds(
+    colors.map(function (c) {
+      var r = [];
+      for (var i = 0; i < g.width; i++) r.push(c);
+      return r;
+    })
+  );
   sh.getRange(g.totalRow, 1, 1, g.width).setFontWeight("bold").setBackground(COLORS.ok);
   sh.getRange(g.lazyRow, 1, 1, g.width).setFontStyle("italic");
   sh.getRange(g.checkRow, 1, 1, g.width).setFontWeight("bold");
@@ -2092,6 +2108,7 @@ if (typeof module !== "undefined") {
     parseOrderedFromMailText_: parseOrderedFromMailText_,
     shiftFormula_: shiftFormula_,
     buildDistributionGrid_: buildDistributionGrid_,
+    distributionRowColors_: distributionRowColors_,
     resolveMode_: resolveMode_,
     resolveAddress_: resolveAddress_,
     columnLetter_: columnLetter_,

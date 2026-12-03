@@ -311,6 +311,11 @@ test("verdeellijst Hotspot Hutspot: volgorde, kolommen per smaak, totalen en con
   assert.ok(g2.grid.every((r) => r.length === g2.width));
 });
 
+test("verdeellijst: kleuren per regel", () => {
+  const rows = ["Levering", "Levering", "Reinout brengt", "Ophalen", "Ophalen", "Blijft"].map((mode) => ({ mode }));
+  assert.deepEqual(g.distributionRowColors_(rows), ["#D9F2D9", "#D6E9F8", "#D9F2D9", "#FFFF66", "#FFFF66", "#F8C8DC"]);
+});
+
 test("kolomletters", () => {
   assert.equal(g.columnLetter_(1), "A");
   assert.equal(g.columnLetter_(22), "V");
