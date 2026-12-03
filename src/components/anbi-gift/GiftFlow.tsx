@@ -102,17 +102,31 @@ const EMPTY: Omit<GiftFormData, "keuze" | "startjaar"> = {
  * Keuzekaarten en formulier delen dezelfde state. `between` wordt tussen de
  * kaarten en het formulier getoond (uitleg over wie wat doet).
  */
-export default function GiftFlow({ years, between }: { years: number[]; between?: ReactNode }) {
+export default function GiftFlow({
+  years,
+  between,
+  fixed,
+  formOnly = false,
+  editHref = "#kies",
+}: {
+  years: number[];
+  between?: ReactNode;
+  /** Keuze die van buiten komt (bv. het schuifje op /geef); dan tonen we geen kaarten. */
+  fixed?: Pick<GiftFormData, "keuze" | "eigenBedrag">;
+  formOnly?: boolean;
+  editHref?: string;
+}) {
   const [form, setForm] = useState<GiftFormData>({ ...EMPTY, keuze: "gezin", startjaar: years[0] });
   const [errors, setErrors] = useState<GiftErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [serverMessage, setServerMessage] = useState("");
   const [transactionNumber, setTransactionNumber] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const current: GiftFormData = fixed ? { ...form, ...fixed } : form;
 
   const perYear = useMemo(
-    () => yearAmount(form.keuze, form.eigenBedrag),
-    [form.keuze, form.eigenBedrag],
+    () => yearAmount(current.keuze, current.eigenBedrag),
+    [current.keuze, current.eigenBedrag],
   );
   const customAmount = yearAmount("eigen", form.eigenBedrag);
   const firstYear = form.startjaar === years[0];
@@ -134,7 +148,7 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = validateGift(form, years);
+    const found = validateGift(current, years);
     setErrors(found);
     if (Object.keys(found).length > 0) {
       const first = Object.keys(found)[0];
@@ -147,7 +161,7 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
       const response = await fetch("/api/anbi-gift", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, website: honeypot }),
+        body: JSON.stringify({ ...current, website: honeypot }),
       });
       const body = (await response.json().catch(() => ({}))) as {
         message?: string;
@@ -205,126 +219,132 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
 
   return (
     <>
-      {/* Stap 1: kies je bijdrage */}
-      <section
-        id="kies"
-        className="scroll-mt-[184px] md:scroll-mt-[124px] bg-surface pt-section-gap-lg pb-section-gap-sm md:pb-section-gap-lg"
-      >
-        <div className="max-w-[1200px] mx-auto px-container-margin">
-          <h2 className={sectionTitle}>Kies wat je elk jaar mogelijk maakt</h2>
-          <p className="mt-2 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
-            Elke maaltijd die jij mogelijk maakt kost je {formatEuro(PRICE_PER_MEAL)}, net als bij
-            onze zakelijke partners. Je verbindt je voor {YEARS} jaar, maar je betaalt per jaar.
-          </p>
+      {!formOnly && (
+        <>
+          {/* Stap 1: kies je bijdrage */}
+          <section
+            id="kies"
+            className="scroll-mt-[184px] md:scroll-mt-[124px] bg-surface pt-section-gap-lg pb-section-gap-sm md:pb-section-gap-lg"
+          >
+            <div className="max-w-[1200px] mx-auto px-container-margin">
+              <h2 className={sectionTitle}>Kies wat je elk jaar mogelijk maakt</h2>
+              <p className="mt-2 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
+                Elke maaltijd die jij mogelijk maakt kost je {formatEuro(PRICE_PER_MEAL)}, net als
+                bij onze zakelijke partners. Je verbindt je voor {YEARS} jaar, maar je betaalt per
+                jaar.
+              </p>
 
-          <div className="mt-8 grid gap-gutter md:grid-cols-2 xl:grid-cols-4">
-            {PACKAGES.map((pkg) => {
-              const selected = form.keuze === pkg.id;
-              return (
+              <div className="mt-8 grid gap-gutter md:grid-cols-2 xl:grid-cols-4">
+                {PACKAGES.map((pkg) => {
+                  const selected = form.keuze === pkg.id;
+                  return (
+                    <article
+                      key={pkg.id}
+                      className={`flex flex-col border-2 p-6 bg-pure-mist transition-colors ${
+                        selected
+                          ? "border-harvest-orange ring-4 ring-harvest-orange/30"
+                          : "border-evergreen"
+                      }`}
+                    >
+                      <p className="hero-title font-bold text-[56px] leading-none text-harvest-orange">
+                        {pkg.meals}
+                      </p>
+                      <p className="font-label-sm text-label-sm uppercase tracking-widest text-evergreen">
+                        maaltijden per jaar
+                      </p>
+                      <h3 className="hero-title font-bold text-headline-md text-evergreen mt-4">
+                        {pkg.title}
+                      </h3>
+                      <p className="mt-2 font-body-md text-body-md text-on-surface-variant">
+                        {pkg.story} {pkg.detail}
+                      </p>
+                      <div className="mt-auto">
+                        <AmountRows perYear={packageAmount(pkg)} />
+                        <button
+                          type="button"
+                          onClick={() => choose(pkg.id)}
+                          aria-pressed={selected}
+                          className={`mt-6 w-full ${primaryButton} ${focusRing} ${
+                            selected ? "" : "!bg-evergreen !text-sandstone-beige"
+                          }`}
+                        >
+                          {selected ? "Gekozen" : "Kies dit"}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+
+                {/* Eigen bedrag */}
                 <article
-                  key={pkg.id}
-                  className={`flex flex-col border-2 p-6 bg-pure-mist transition-colors ${
-                    selected
+                  className={`flex flex-col border-2 p-6 bg-pure-mist ${
+                    form.keuze === "eigen"
                       ? "border-harvest-orange ring-4 ring-harvest-orange/30"
                       : "border-evergreen"
                   }`}
                 >
                   <p className="hero-title font-bold text-[56px] leading-none text-harvest-orange">
-                    {pkg.meals}
+                    {customAmount !== null ? amountsFor(customAmount).mealsPerYear : "?"}
                   </p>
                   <p className="font-label-sm text-label-sm uppercase tracking-widest text-evergreen">
                     maaltijden per jaar
                   </p>
                   <h3 className="hero-title font-bold text-headline-md text-evergreen mt-4">
-                    {pkg.title}
+                    Je eigen bijdrage
                   </h3>
-                  <p className="mt-2 font-body-md text-body-md text-on-surface-variant">
-                    {pkg.story} {pkg.detail}
-                  </p>
+                  <label
+                    htmlFor="gift-eigenBedrag"
+                    className="mt-2 block font-body-md text-body-md text-on-surface-variant"
+                  >
+                    Hoeveel wil je per jaar geven? Minimaal {formatEuro(MIN_CUSTOM_AMOUNT)}.
+                  </label>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="font-bold text-headline-md">€</span>
+                    <input
+                      id="gift-eigenBedrag"
+                      inputMode="numeric"
+                      placeholder="250"
+                      value={form.eigenBedrag}
+                      onChange={(e) => {
+                        set("eigenBedrag", e.target.value);
+                        set("keuze", "eigen");
+                      }}
+                      className={inputField}
+                      {...errorProps("eigenBedrag")}
+                    />
+                    <span className="font-body-md whitespace-nowrap">per jaar</span>
+                  </div>
+                  {errorText("eigenBedrag")}
                   <div className="mt-auto">
-                    <AmountRows perYear={packageAmount(pkg)} />
+                    <AmountRows perYear={customAmount} />
                     <button
                       type="button"
-                      onClick={() => choose(pkg.id)}
-                      aria-pressed={selected}
+                      onClick={() => choose("eigen")}
+                      aria-pressed={form.keuze === "eigen"}
                       className={`mt-6 w-full ${primaryButton} ${focusRing} ${
-                        selected ? "" : "!bg-evergreen !text-sandstone-beige"
+                        form.keuze === "eigen" ? "" : "!bg-evergreen !text-sandstone-beige"
                       }`}
                     >
-                      {selected ? "Gekozen" : "Kies dit"}
+                      {form.keuze === "eigen" ? "Gekozen" : "Kies dit"}
                     </button>
                   </div>
                 </article>
-              );
-            })}
-
-            {/* Eigen bedrag */}
-            <article
-              className={`flex flex-col border-2 p-6 bg-pure-mist ${
-                form.keuze === "eigen"
-                  ? "border-harvest-orange ring-4 ring-harvest-orange/30"
-                  : "border-evergreen"
-              }`}
-            >
-              <p className="hero-title font-bold text-[56px] leading-none text-harvest-orange">
-                {customAmount !== null ? amountsFor(customAmount).mealsPerYear : "?"}
-              </p>
-              <p className="font-label-sm text-label-sm uppercase tracking-widest text-evergreen">
-                maaltijden per jaar
-              </p>
-              <h3 className="hero-title font-bold text-headline-md text-evergreen mt-4">
-                Je eigen bijdrage
-              </h3>
-              <label
-                htmlFor="gift-eigenBedrag"
-                className="mt-2 block font-body-md text-body-md text-on-surface-variant"
-              >
-                Hoeveel wil je per jaar geven? Minimaal {formatEuro(MIN_CUSTOM_AMOUNT)}.
-              </label>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="font-bold text-headline-md">€</span>
-                <input
-                  id="gift-eigenBedrag"
-                  inputMode="numeric"
-                  placeholder="250"
-                  value={form.eigenBedrag}
-                  onChange={(e) => {
-                    set("eigenBedrag", e.target.value);
-                    set("keuze", "eigen");
-                  }}
-                  className={inputField}
-                  {...errorProps("eigenBedrag")}
-                />
-                <span className="font-body-md whitespace-nowrap">per jaar</span>
               </div>
-              {errorText("eigenBedrag")}
-              <div className="mt-auto">
-                <AmountRows perYear={customAmount} />
-                <button
-                  type="button"
-                  onClick={() => choose("eigen")}
-                  aria-pressed={form.keuze === "eigen"}
-                  className={`mt-6 w-full ${primaryButton} ${focusRing} ${
-                    form.keuze === "eigen" ? "" : "!bg-evergreen !text-sandstone-beige"
-                  }`}
-                >
-                  {form.keuze === "eigen" ? "Gekozen" : "Kies dit"}
-                </button>
-              </div>
-            </article>
-          </div>
 
-          <p className="mt-6 max-w-3xl font-body-md text-label-sm text-on-surface-variant">
-            * Een periodieke gift is volledig aftrekbaar, zonder drempel. We rekenen met een
-            teruggave van {TAX_RATE_LABEL}, het hoogste tarief voor aftrekposten in 2026. Valt je
-            inkomen in de eerste belastingschijf, dan krijg je {TAX_RATE_LOW_LABEL} terug en kost
-            het je iets meer. Je krijgt de teruggave alleen als je aangifte inkomstenbelasting doet,
-            en de tarieven kunnen per jaar licht veranderen. Wij zijn geen belastingadviseur.
-          </p>
-        </div>
-      </section>
+              <p className="mt-6 max-w-3xl font-body-md text-label-sm text-on-surface-variant">
+                * Een periodieke gift is volledig aftrekbaar, zonder drempel. We rekenen met een
+                teruggave van {TAX_RATE_LABEL}, het hoogste tarief voor aftrekposten in 2026. Valt
+                je inkomen in de eerste belastingschijf, dan krijg je {TAX_RATE_LOW_LABEL} terug en
+                kost het je iets meer. Je krijgt de teruggave alleen als je aangifte
+                inkomstenbelasting doet, en de tarieven kunnen per jaar licht veranderen. Wij zijn
+                geen belastingadviseur.
+              </p>
+            </div>
+          </section>
 
-      {between}
+          {between}
+        </>
+      )}
 
       {/* Stap 2: formulier */}
       <section
@@ -401,7 +421,7 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
                   je inkomen in de eerste schijf, dan is het {TAX_RATE_LOW_LABEL}.
                 </p>
                 <a
-                  href="#kies"
+                  href={editHref}
                   className="mt-3 inline-block font-label-sm text-label-sm underline underline-offset-4"
                 >
                   Wijzig je keuze

@@ -36,7 +36,7 @@ const FAQ: { q: string; a: string }[] = [
   },
 ];
 
-export default function GiftFaq() {
+export default function GiftFaq({ exclude = [] }: { exclude?: string[] }) {
   return (
     <section className="bg-pure-mist border-t-2 border-evergreen py-section-gap-sm md:py-section-gap-lg">
       <div className="max-w-[1200px] mx-auto px-container-margin">
@@ -44,7 +44,7 @@ export default function GiftFaq() {
           Veelgestelde vragen
         </h2>
         <div className="border-b-2 border-evergreen max-w-3xl">
-          {FAQ.map((item) => (
+          {FAQ.filter((item) => !exclude.includes(item.q)).map((item) => (
             <details key={item.q} className="border-t-2 border-evergreen py-4">
               <summary
                 className={`cursor-pointer hero-title font-bold text-body-lg md:text-headline-md text-evergreen marker:text-harvest-orange ${focusRing}`}
