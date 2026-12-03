@@ -56,6 +56,11 @@
         "icon": "restaurant"
       },
       {
+        "href": "/ANBI-gift",
+        "label": "ANBI-Schenking",
+        "icon": "volunteer_activism"
+      },
+      {
         "href": "/contact",
         "label": "Contact",
         "icon": "mail"
@@ -81,7 +86,14 @@
       "title": "Beter eten voor iedereen.",
       "text": "Geen honger meer in Nederland. De één betaalt wat meer voor lekker en gemakkelijk, zodat de ander eindelijk óók beter kan eten.",
       "buttonLabel": "Lees ons verhaal",
-      "buttonHref": "/ons-verhaal"
+      "buttonHref": "/ons-verhaal",
+      "actionCard": {
+        "label": "Decemberactie",
+        "title": "Maak 5 jaar lang maaltijden mogelijk",
+        "text": "Met een periodieke ANBI-gift. Volledig aftrekbaar, dus de Belastingdienst betaalt mee.",
+        "buttonLabel": "Naar de ANBI-schenking",
+        "buttonHref": "/ANBI-gift"
+      }
     },
     "counter": {
       "value": 2000,
@@ -811,7 +823,7 @@
   "anbi": {
     "metaTitle": "ANBI-informatie | Goodness for All",
     "title": "Transparantie.",
-    "text": "Als non-profit stichting geloven wij in volledige openheid over onze bedrijfsvoering en bestedingen. Hieronder vindt u onze gegevens. Wij hebben de ANBI status momenteel in aanvraag.",
+    "text": "Als non-profit stichting geloven wij in volledige openheid over onze bedrijfsvoering en bestedingen. Hieronder vindt u onze gegevens. Goodness for All is een erkende ANBI.",
     "cards": [
       {
         "icon": "corporate_fare",

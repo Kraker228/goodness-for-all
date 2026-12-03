@@ -8,6 +8,12 @@ import type { NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Zelfde aanpak voor /ANBI-gift (bv. /anbi-gift of /Anbi-Gift).
+  if (pathname !== "/ANBI-gift" && pathname.toLowerCase().replace(/\/$/, "") === "/anbi-gift") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ANBI-gift";
+    return NextResponse.redirect(url, 308);
+  }
   if (pathname !== "/NLMTD" && pathname.toLowerCase().replace(/\/$/, "") === "/nlmtd") {
     const url = request.nextUrl.clone();
     url.pathname = "/NLMTD";
@@ -18,5 +24,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Elke schrijfwijze van "nlmtd"; /NLMTD zelf gaat in de functie gewoon door.
-  matcher: ["/:slug([nN][lL][mM][tT][dD])"],
+  matcher: ["/:slug([nN][lL][mM][tT][dD])", "/:slug([aA][nN][bB][iI]-[gG][iI][fF][tT])"],
 };
