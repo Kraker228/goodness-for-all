@@ -32,7 +32,7 @@ export const FOUNDATION = {
   city: "Rotterdam",
   email: "info@goodnessforall.nl",
   /** Rekeningnummer van de stichting. Leeg: dan staat het in de mail met de getekende overeenkomst. */
-  iban: "",
+  iban: "NL90 RABO 0152 4262 72",
 };
 
 /** Wie namens de stichting tekent. */
