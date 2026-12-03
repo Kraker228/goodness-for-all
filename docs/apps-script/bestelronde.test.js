@@ -272,6 +272,45 @@ test("Overzicht: formules twee kolommen opschuiven, Totalen naar de nieuwe regel
   assert.equal(g.shiftFormula_("='8 dec 2026'!D40+Z5", 2, 14), "='8 dec 2026'!D40+AB5");
 });
 
+test("verdeellijst Hotspot Hutspot: volgorde, kolommen per smaak, totalen en controles", () => {
+  const o = (org, mode, boxes, split, extra = {}) => ({ org, mode, boxes, split, addr: "adres " + org, contact: "", comment: "", note: "", ...extra });
+  const orders = [
+    o("Hartjes", "Ophalen", 8, { "Korean Noodles": 3, "Tikka Masala": 2, "Thai Green Curry": 3 }, {
+      note: "Niet meer leverbaar: Mexican Fiesta (verdeeld over de andere smaken). Nieuw of gewijzigd.",
+    }),
+    o("Hotspot Hutspot", "Blijft", 10, { "Tikka Masala": 10 }),
+    o("Crooswijk", "Levering", 7, { "Risotto Funghi": 3, "Tikka Masala": 4 }, { contact: "Olga, 0612345678" }),
+  ];
+  const lines = [
+    { flavor: "Korean Noodles", boxes: 3 },
+    { flavor: "Risotto Funghi", boxes: 3 },
+    { flavor: "Tikka Masala", boxes: 16 },
+    { flavor: "Thai Green Curry", boxes: 3 },
+  ];
+  const g2 = g.buildDistributionGrid_(orders, lines, {
+    deliveryDate: g.parseDateTime_("8-12-2026"),
+    deliveryTime: "10.00 – 12.00",
+    ref: "GFA-261202",
+    address: "Hotspot Hutspot, Brugwachter 8",
+    mealsPerBox: 8,
+  });
+  const header = g2.grid[g2.headerRow - 1];
+  assert.deepEqual(header.slice(0, 10), ["Partij", "Ophalen / levering", "Adres", "Contact", "Dozen", "Maaltijden", "Korean Noodles", "Risotto Funghi", "Tikka Masala", "Thai Green Curry"]);
+  assert.deepEqual(header.slice(10), ["Controle", "Opmerking", "Afgevinkt"]);
+  const data = g2.grid.slice(g2.first - 1, g2.last);
+  assert.deepEqual(data.map((r) => r[0]), ["Crooswijk", "Hartjes", "Hotspot Hutspot"]);
+  assert.deepEqual(data[0].slice(3, 10), ["Olga, 0612345678", 7, "=E5*8", "", 3, 4, ""]);
+  assert.equal(data[1][11], "Niet meer leverbaar: Mexican Fiesta (verdeeld over de andere smaken).");
+  assert.equal(data[0][10], '=IF(SUM(G5:J5)=E5,"✓","✗ "&SUM(G5:J5))');
+  assert.equal(g2.grid[g2.totalRow - 1][4], "=SUM(E5:E7)");
+  assert.deepEqual(g2.grid[g2.lazyRow - 1].slice(4, 10), [25, "", 3, 3, 16, 3]);
+  assert.equal(g2.grid[g2.checkRow - 1][8], '=IF(I8=I9,"✓","✗")');
+  assert.match(g2.grid[0][0], /dinsdag 8 december 2026 \(10\.00 – 12\.00\)/);
+  const modes = g2.grid.slice(g2.perModeRow).map((r) => r[0]);
+  assert.deepEqual(modes, ["Levering", "Ophalen", "Blijft"]);
+  assert.ok(g2.grid.every((r) => r.length === g2.width));
+});
+
 test("kolomletters", () => {
   assert.equal(g.columnLetter_(1), "A");
   assert.equal(g.columnLetter_(22), "V");

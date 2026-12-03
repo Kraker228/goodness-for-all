@@ -581,9 +581,16 @@ function stap3Afronden() {
   var mailText = mail.noChange ? mail.text : "Onderwerp: " + mail.subject + "\n\n" + mail.text;
   if (!mail.noChange) writeMailTextToRound_(sheet, mailText);
 
-  // Document 1 als los Excel-bestand.
+  // Document 1: verdeellijst voor Hotspot Hutspot (per partij, per smaak), als los bestand.
   var label = formatDate_(deliveryDate);
-  var exportUrl = exportRoundAsFile_(sheet, "Goodness for All – verdeling levering " + label);
+  var dist = createDistributionFile_(round.orders, lines, {
+    title: "Verdeellijst Hotspot Hutspot – levering " + label,
+    deliveryDate: deliveryDate,
+    deliveryTime: deliveryTime,
+    ref: ref,
+    address: address,
+    mealsPerBox: Number(settings.get("Maaltijden per doos")) || 8,
+  });
 
   // Document 3: overzicht + dashboard.
   var overviewMsg = "";
@@ -620,7 +627,8 @@ function stap3Afronden() {
   showDoneDialog_({
     check: checkMsg,
     mailText: mailText,
-    exportUrl: exportUrl,
+    distXlsx: dist.xlsx,
+    distUrl: dist.url,
     overviewMsg: overviewMsg,
     nextMsg: newest ? "Volgende keer worden bestellingen ná " + formatDateTime_(newest) + " opgehaald." : "",
   });
@@ -750,7 +758,7 @@ function showDoneDialog_(d) {
     "<p><b>Tekst voor Lazy</b> (staat ook onderaan het ronde-tabblad):</p>",
     '<textarea id="t" style="width:100%;height:300px;font-family:Arial,sans-serif;font-size:13px">' + escapeHtml_(d.mailText) + "</textarea>",
     '<p><button id="b" style="padding:6px 14px">Kopieer tekst</button> <span id="m" style="color:#2D4A3E"></span></p>',
-    '<p>✓ Verdeling als Excel: <a href="' + escapeHtml_(d.exportUrl) + '" target="_blank">downloaden</a></p>',
+    '<p>✓ Verdeellijst voor Hotspot Hutspot: <a href="' + escapeHtml_(d.distXlsx) + '" target="_blank">Excel downloaden</a> · <a href="' + escapeHtml_(d.distUrl) + '" target="_blank">openen in Google Sheets</a></p>',
     "<p>" + overview + "</p>",
     d.nextMsg ? "<p>" + escapeHtml_(d.nextMsg) + "</p>" : "",
     "</div>",
@@ -801,15 +809,175 @@ function buildLazyEmail_(lines, total, deliveryDate, deliveryTime, address, ref)
   return { subject: subject, text: text, html: html };
 }
 
-/** Zet het ronde-tabblad als los bestand in Drive en geeft een Excel-downloadlink terug. */
-function exportRoundAsFile_(sheet, title) {
-  var file = SpreadsheetApp.create(title);
-  var copy = sheet.copyTo(file).setName("Verdeling");
-  file.deleteSheet(file.getSheets()[0]);
-  // Formules omzetten naar waarden, zodat het bestand op zichzelf staat.
-  var range = copy.getDataRange();
-  range.setValues(range.getValues());
-  return "https://docs.google.com/spreadsheets/d/" + file.getId() + "/export?format=xlsx";
+var DIST_MODE_ORDER = ["Levering", "Reinout brengt", "Ophalen", "Blijft"];
+
+/**
+ * Verdeellijst voor Hotspot Hutspot als tabel (formules als tekst die met "=" begint).
+ * Eén regel per bestelling, gesorteerd op levering → Reinout brengt → ophalen → blijft;
+ * per smaak een kolom (alleen smaken die in deze levering zitten), met totalen en controles.
+ */
+function buildDistributionGrid_(orders, lines, info) {
+  var flavors = lines.map(function (l) {
+    return l.flavor;
+  });
+  var mpb = info.mealsPerBox || 8;
+  var rank = function (m) {
+    var i = DIST_MODE_ORDER.indexOf(m);
+    return i < 0 ? DIST_MODE_ORDER.length : i;
+  };
+  var sorted = orders
+    .map(function (o, i) {
+      return { o: o, i: i };
+    })
+    .sort(function (a, b) {
+      return rank(a.o.mode) - rank(b.o.mode) || a.i - b.i;
+    })
+    .map(function (x) {
+      return x.o;
+    });
+
+  var fc0 = 7;
+  var fcl = fc0 + flavors.length - 1;
+  var width = fcl + 3;
+  var F = function (c) {
+    return columnLetter_(c);
+  };
+  var blank = function () {
+    var r = [];
+    for (var i = 0; i < width; i++) r.push("");
+    return r;
+  };
+  var grid = [];
+  var row = function (cells) {
+    var r = blank();
+    cells.forEach(function (v, i) {
+      r[i] = v;
+    });
+    grid.push(r);
+    return grid.length;
+  };
+  var dateLong = WEEKDAYS[info.deliveryDate.getDay()] + " " + info.deliveryDate.getDate() + " " + MONTHS_LONG[info.deliveryDate.getMonth()] + " " + info.deliveryDate.getFullYear();
+  row(["Verdeellijst levering " + dateLong + (info.deliveryTime ? " (" + info.deliveryTime + ")" : "")]);
+  row(["Referentie " + info.ref + (info.address ? " · afleveradres " + info.address : "") + " · 1 doos = " + mpb + " maaltijden"]);
+  row([]);
+  var headerRow = row(["Partij", "Ophalen / levering", "Adres", "Contact", "Dozen", "Maaltijden"].concat(flavors, ["Controle", "Opmerking", "Afgevinkt"]));
+  var first = headerRow + 1;
+  sorted.forEach(function (o) {
+    var r = grid.length + 1;
+    var cells = [o.org, o.mode, o.addr, o.contact || "", Number(o.boxes) || 0, "=E" + r + "*" + mpb];
+    flavors.forEach(function (f) {
+      cells.push(o.split[f] ? o.split[f] : "");
+    });
+    var sum = "SUM(" + F(fc0) + r + ":" + F(fcl) + r + ")";
+    cells.push("=IF(" + sum + "=E" + r + ',"✓","✗ "&' + sum + ")");
+    cells.push(distributionRemark_(o));
+    cells.push("☐");
+    row(cells);
+  });
+  var last = grid.length;
+  var totalRow = grid.length + 1;
+  var tot = ["Totaal", "", "", ""];
+  for (var c = 5; c <= fcl; c++) tot.push("=SUM(" + F(c) + first + ":" + F(c) + last + ")");
+  row(tot);
+  var lazyTotal = lines.reduce(function (s, l) {
+    return s + l.boxes;
+  }, 0);
+  var lazyRow = row(["Besteld bij Lazy", "", "", "", lazyTotal, ""].concat(
+    lines.map(function (l) {
+      return l.boxes;
+    })
+  ));
+  var check = ["Controle (verdeling = bestelling)", "", "", "", '=IF(E' + totalRow + "=E" + lazyRow + ',"✓","✗")', ""];
+  for (var k = fc0; k <= fcl; k++) check.push("=IF(" + F(k) + totalRow + "=" + F(k) + lazyRow + ',"✓","✗")');
+  var checkRow = row(check);
+  row([]);
+  var perModeRow = row(["Per soort"]);
+  var modes = [];
+  sorted.forEach(function (o) {
+    if (modes.indexOf(o.mode) < 0) modes.push(o.mode);
+  });
+  modes.forEach(function (m) {
+    var r = grid.length + 1;
+    var cells = [m, "", "", ""];
+    for (var c = 5; c <= fcl; c++) {
+      if (c === 6) cells.push("=E" + r + "*" + mpb);
+      else cells.push("=SUMIF($B$" + first + ":$B$" + last + ',"' + m + '",' + F(c) + first + ":" + F(c) + last + ")");
+    }
+    row(cells);
+  });
+  return {
+    grid: grid,
+    width: width,
+    headerRow: headerRow,
+    first: first,
+    last: last,
+    totalRow: totalRow,
+    lazyRow: lazyRow,
+    checkRow: checkRow,
+    perModeRow: perModeRow,
+    fc0: fc0,
+    fcl: fcl,
+    sorted: sorted,
+  };
+}
+
+/** Opmerking voor Hotspot Hutspot: de opmerking van de besteller plus relevante notities van het script. */
+function distributionRemark_(o) {
+  var parts = [];
+  if (o.comment) parts.push(o.comment);
+  String(o.note || "")
+    .split(/(?<=\.)\s+/)
+    .forEach(function (n) {
+      n = n.trim();
+      if (n && /leverbaar|volgens opmerking/i.test(n)) parts.push(n);
+    });
+  return parts.join(" · ");
+}
+
+/** Maakt de verdeellijst als losse Google Sheet en geeft { url, xlsx } terug. */
+function createDistributionFile_(orders, lines, info) {
+  var g = buildDistributionGrid_(orders, lines, info);
+  var file = SpreadsheetApp.create(info.title);
+  var sh = file.getSheets()[0].setName("Verdeellijst");
+  var n = g.grid.length;
+  // Tekstkolommen als tekst, zodat telefoonnummers en adressen niet worden omgezet.
+  sh.getRange(1, 1, n, 4).setNumberFormat("@");
+  sh.getRange(g.headerRow, g.fcl + 2, n - g.headerRow + 1, 1).setNumberFormat("@");
+  sh.getRange(1, 1, n, g.width).setValues(g.grid);
+
+  var green = "#2D4A3E";
+  sh.getRange(1, 1).setFontSize(14).setFontWeight("bold").setFontColor(green);
+  sh.getRange(2, 1).setFontStyle("italic").setFontColor("#555555");
+  sh.getRange(g.headerRow, 1, 1, g.width).setFontWeight("bold").setBackground(COLORS.header).setWrap(true).setVerticalAlignment("middle");
+  var table = sh.getRange(g.headerRow, 1, g.checkRow - g.headerRow + 1, g.width);
+  table.setBorder(true, true, true, true, true, true, "#BBBBBB", SpreadsheetApp.BorderStyle.SOLID);
+  sh.getRange(g.headerRow, 5, g.checkRow - g.headerRow + 1, g.fcl - 4 + 1).setHorizontalAlignment("center");
+  sh.getRange(g.headerRow, g.fcl + 3, g.last - g.headerRow + 1, 1).setHorizontalAlignment("center");
+  var fills = { Ophalen: "#FBF6EC", Blijft: "#F2F2F2" };
+  g.sorted.forEach(function (o, i) {
+    if (fills[o.mode]) sh.getRange(g.first + i, 1, 1, g.width).setBackground(fills[o.mode]);
+  });
+  sh.getRange(g.totalRow, 1, 1, g.width).setFontWeight("bold").setBackground(COLORS.ok);
+  sh.getRange(g.lazyRow, 1, 1, g.width).setFontStyle("italic");
+  sh.getRange(g.checkRow, 1, 1, g.width).setFontWeight("bold");
+  sh.getRange(g.perModeRow, 1).setFontWeight("bold").setFontColor(green);
+  sh.getRange(g.perModeRow + 1, 5, n - g.perModeRow, g.fcl - 4).setHorizontalAlignment("center");
+  sh.setColumnWidth(1, 260);
+  sh.setColumnWidth(2, 110);
+  sh.setColumnWidth(3, 260);
+  sh.setColumnWidth(4, 190);
+  sh.setColumnWidths(5, g.fcl - 4, 85);
+  sh.setColumnWidth(g.fcl + 1, 75);
+  sh.setColumnWidth(g.fcl + 2, 300);
+  sh.setColumnWidth(g.fcl + 3, 75);
+  sh.setRowHeight(g.headerRow, 48);
+  sh.setFrozenRows(g.headerRow);
+  sh.setFrozenColumns(1);
+  SpreadsheetApp.flush();
+  return {
+    url: file.getUrl(),
+    xlsx: "https://docs.google.com/spreadsheets/d/" + file.getId() + "/export?format=xlsx",
+  };
 }
 
 // ─── Overzichtsbestand bijwerken ──────────────────────────────────────────────
@@ -1492,6 +1660,7 @@ function readRound_(sheet) {
   });
   var flavors = [];
   for (var c = COL.FLAV - 1; c < header.length && header[c] && header[c] !== "Notitie"; c++) flavors.push(header[c]);
+  var noteCol = header.indexOf("Notitie");
   var orders = [];
   var totalRows = [];
   var dataLast = HEADER_ROW;
@@ -1523,6 +1692,8 @@ function readRound_(sheet) {
         addr: String(v[COL.ADDR - 1]).trim(),
         chosen: String(v[COL.CHOSEN - 1]).trim(),
         comment: String(v[COL.COMMENT - 1]).trim(),
+        contact: String(v[COL.CONTACT - 1]).trim(),
+        note: noteCol >= 0 ? String(v[noteCol]).trim() : "",
         split: split,
       });
       dataLast = row;
@@ -1920,6 +2091,7 @@ if (typeof module !== "undefined") {
     parseDeliveryTime_: parseDeliveryTime_,
     parseOrderedFromMailText_: parseOrderedFromMailText_,
     shiftFormula_: shiftFormula_,
+    buildDistributionGrid_: buildDistributionGrid_,
     resolveMode_: resolveMode_,
     resolveAddress_: resolveAddress_,
     columnLetter_: columnLetter_,

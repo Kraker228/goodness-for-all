@@ -7,7 +7,7 @@ menu **🍲 Goodness for All** toe. Elke bestelronde bestaat uit drie klikken:
 | --- | --- | --- |
 | **1. Bestellingen ophalen** | Je kiest vanaf welk moment (standaard: na de vorige ronde). Alle formulierbestellingen daarna komen in een nieuw tabblad `Ronde <datum>`, met lege regels eronder. | Tabblad waarin je je eigen bestellingen toevoegt: organisatie, dozen, ophalen/levering, smaken (of `Mix`) en eventueel een adres. |
 | **2. Smaken verdelen** | Per besteller worden de dozen zo gelijk mogelijk over de gekozen smaken verdeeld. `Mix` gaat over de mix-smaken uit Instellingen. Staat er in de opmerking een eigen verdeling ("4 Tikka en 2 van de andere"), dan krijg je een checkvraag. | **Document 1**: de verdeling per besteller en per smaak, met een controlekolom en totalen. Je kunt de aantallen nog met de hand aanpassen. |
-| **3. Lazy-mail + overzicht** | Het script controleert of elke regel en het totaal klopt en vraagt om de gewenste leverdatum en -tijd. | **Document 2**: de tekst voor de mail aan Lazy, in een venster met een knop **Kopieer tekst**. Je plakt hem in je eigen e-mail. De tekst staat ook onderaan het ronde-tabblad.<br>**Document 1** ook als los Excel-bestand.<br>**Document 3**: een nieuw leveringstabblad in het overzicht, plus een regel in Totalen, kolommen in Overzicht en een bijgewerkt Dashboard. |
+| **3. Lazy-mail + overzicht** | Het script controleert of elke regel en het totaal klopt en vraagt om de gewenste leverdatum en -tijd. | **Document 2**: de tekst voor de mail aan Lazy, in een venster met een knop **Kopieer tekst**. Je plakt hem in je eigen e-mail. De tekst staat ook onderaan het ronde-tabblad.<br>**Verdeellijst voor Hotspot Hutspot**: een los bestand (Excel en Google Sheets) met per partij ophalen/levering, adres, contact en per smaak een kolom met het aantal dozen. Met totalen, een controle tegen de bestelling en een afvinkkolom.<br>**Document 3**: een nieuw leveringstabblad in het overzicht, plus een regel in Totalen, kolommen in Overzicht en een bijgewerkt Dashboard. |
 
 Daarna onthoudt het script het tijdstip van de laatste verwerkte bestelling.
 Volgende keer worden alleen bestellingen ná dat moment opgehaald.
@@ -37,6 +37,7 @@ aanpassen? Dan werk je dezelfde levering bij. Er komt geen nieuwe levering bij.
      ingevuld;
    - maakt een **wijzigingstekst voor Lazy** met het verschil per smaak
      (+/−) en de nieuwe totale bestelling, met dezelfde referentie.
+   - maakt een nieuwe verdeellijst voor Hotspot Hutspot met de bijgewerkte aantallen.
 
 Is er per smaak niets veranderd, dan meldt het script dat er niets naar Lazy
 hoeft.
