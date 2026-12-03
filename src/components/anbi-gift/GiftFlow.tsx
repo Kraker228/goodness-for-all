@@ -33,28 +33,38 @@ import {
 const sectionTitle =
   "hero-title font-bold text-headline-lg-mobile md:text-headline-lg text-evergreen";
 
-function AmountRows({ perYear }: { perYear: number }) {
-  const a = amountsFor(perYear);
+/**
+ * Bedragen onderaan een keuzekaart. Elke kaart heeft precies dezelfde opbouw
+ * en korte regels die niet afbreken, zodat de streep en het netto-vlak in alle
+ * kaarten op dezelfde hoogte staan. Zonder bedrag (eigen bijdrage nog leeg)
+ * tonen we dezelfde opbouw met een streepje.
+ */
+function AmountRows({ perYear }: { perYear: number | null }) {
+  const a = perYear !== null ? amountsFor(perYear) : null;
+  const show = (value: number | undefined) => (value !== undefined ? formatEuro(value) : "€...");
   const label = "font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant";
+  const row = "flex justify-between gap-3 text-on-surface-variant whitespace-nowrap";
   return (
-    <dl className="mt-4 border-t-2 border-evergreen/20 pt-4 space-y-3 font-body-md text-body-md">
+    <dl className="mt-4 border-t-2 border-evergreen/20 pt-4 space-y-2 font-body-md text-body-md">
       {/* Het netto bedrag is wat de gever echt voelt; dat staat voorop. */}
-      <div className="flex flex-col bg-sandstone-beige border-l-4 border-harvest-orange -mx-2 px-3 py-3">
+      <div className="flex flex-col bg-sandstone-beige border-l-4 border-harvest-orange -mx-2 px-3 py-3 mb-3">
         <dt className={label}>Kost je netto*</dt>
-        <dd className="hero-title font-bold text-[32px] leading-tight text-evergreen">
-          ca. {formatEuro(a.netPerYear)}
+        <dd className="hero-title font-bold text-[32px] leading-tight text-evergreen whitespace-nowrap">
+          ca. {show(a?.netPerYear)}
           <span className="font-body-md text-body-md font-normal"> per jaar</span>
         </dd>
       </div>
-      <div className="flex justify-between gap-3 text-on-surface-variant">
+      <div className={row}>
         <dt>Je geeft</dt>
-        <dd className="text-right">{formatEuro(a.perYear)} per jaar</dd>
+        <dd>{show(a?.perYear)} per jaar</dd>
       </div>
-      <div className="flex justify-between gap-3 text-on-surface-variant">
+      <div className={row}>
         <dt>Looptijd</dt>
-        <dd className="text-right">
-          {YEARS} jaar (samen {formatEuro(a.total)})
-        </dd>
+        <dd>{YEARS} jaar</dd>
+      </div>
+      <div className={row}>
+        <dt>Samen</dt>
+        <dd>{show(a?.total)}</dd>
       </div>
     </dl>
   );
@@ -289,13 +299,7 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
               </div>
               {errorText("eigenBedrag")}
               <div className="mt-auto">
-                {customAmount !== null ? (
-                  <AmountRows perYear={customAmount} />
-                ) : (
-                  <p className="mt-4 border-t-2 border-evergreen/20 pt-4 font-body-md text-body-md text-on-surface-variant">
-                    Vul een bedrag in, dan zie je direct wat het oplevert en wat het je netto kost.
-                  </p>
-                )}
+                <AmountRows perYear={customAmount} />
                 <button
                   type="button"
                   onClick={() => choose("eigen")}
