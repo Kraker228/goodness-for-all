@@ -223,3 +223,9 @@ body {
   background-color: #fff9ed;
   color: #334e1f;
 }
+
+/* Bordjes op /geef die erbij komen */
+@keyframes pop {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
