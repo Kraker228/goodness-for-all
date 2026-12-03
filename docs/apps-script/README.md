@@ -83,3 +83,17 @@ bestelling automatisch als kopregel neergezet:
 | `vraag_8_achternaam` | Achternaam contactpersoon |
 | `vraag_8_telefoon` | Telefoonnummer contactpersoon |
 | `bron` | Waar de bestelling vandaan kwam (`voor-buurthuizen`) |
+
+## ANBI-giften (pagina /ANBI-gift)
+
+Aanmeldingen voor een periodieke gift gaan via dezelfde Web App naar een eigen
+tabblad **ANBI-giften**. Daarvoor moet de nieuwste versie van `Code.gs` in de
+scripteditor staan:
+
+1. Plak de nieuwe inhoud van `Code.gs` in de scripteditor en sla op.
+2. Klik op **Implementeren**, **Implementaties beheren**, het potloodje, kies bij
+   versie **Nieuwe versie** en klik op **Implementeren**. De URL blijft gelijk.
+
+Het tabblad wordt bij de eerste aanmelding automatisch aangemaakt. De kolom
+`status` kun je zelf bijwerken (bijvoorbeeld "getekend door schenker",
+"getekend door penningmeester", "eerste betaling ontvangen").

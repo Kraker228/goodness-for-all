@@ -30,7 +30,7 @@ export default function HomePage() {
     <>
       <Header active="/" settings={settings} />
 
-      <section className="relative w-full h-[80vh] min-h-[600px] flex items-center overflow-hidden">
+      <section className="relative w-full min-h-[max(80vh,600px)] py-16 flex items-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <div
             className="w-full h-full bg-cover bg-center"
@@ -40,7 +40,7 @@ export default function HomePage() {
           />
           <div className="absolute inset-0 bg-black/30" />
         </div>
-        <div className="relative z-10 w-full max-w-[1200px] mx-auto px-container-margin">
+        <div className="relative z-10 w-full max-w-[1200px] mx-auto px-container-margin flex flex-col lg:flex-row lg:items-end gap-6">
           <div className="max-w-2xl bg-white/90 p-10 md:p-16 border-l-8 border-harvest-orange">
             <h1 className="hero-title text-[64px] md:text-[84px] text-evergreen mb-6 leading-none">
               {home.hero.title}
@@ -55,6 +55,29 @@ export default function HomePage() {
               {home.hero.buttonLabel}
             </Link>
           </div>
+          {home.hero.actionCard?.title && (
+            <div className="lg:max-w-sm bg-evergreen text-sandstone-beige p-8 border-l-8 border-harvest-orange">
+              {home.hero.actionCard.label && (
+                <p className="inline-block bg-harvest-orange text-evergreen font-label-sm text-label-sm uppercase tracking-widest px-3 py-1 mb-4">
+                  {home.hero.actionCard.label}
+                </p>
+              )}
+              <h2 className="hero-title font-bold text-[32px] leading-tight">
+                {home.hero.actionCard.title}
+              </h2>
+              {home.hero.actionCard.text && (
+                <p className="mt-3 font-body-md text-body-md opacity-90">
+                  {home.hero.actionCard.text}
+                </p>
+              )}
+              <Link
+                href={home.hero.actionCard.buttonHref}
+                className="mt-6 inline-block bg-harvest-orange text-evergreen px-6 py-4 font-cta text-cta uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all"
+              >
+                {home.hero.actionCard.buttonLabel}
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

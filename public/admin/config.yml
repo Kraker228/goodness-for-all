@@ -75,6 +75,17 @@ collections:
                   - { label: Tekst, name: text, widget: text }
                   - { label: Knoplabel, name: buttonLabel, widget: string }
                   - { label: Knop URL, name: buttonHref, widget: string }
+                  - label: Actiekaart
+                    name: actionCard
+                    widget: object
+                    required: false
+                    hint: "Kaart naast de hero-tekst, bv. voor de ANBI-schenking. Laat de titel leeg om de kaart te verbergen."
+                    fields:
+                      - { label: Label, name: label, widget: string, required: false }
+                      - { label: Titel, name: title, widget: string, required: false }
+                      - { label: Tekst, name: text, widget: text, required: false }
+                      - { label: Knoplabel, name: buttonLabel, widget: string, required: false }
+                      - { label: Knop URL, name: buttonHref, widget: string, required: false }
               - label: Teller
                 name: counter
                 widget: object
