@@ -35,25 +35,26 @@ const sectionTitle =
 
 function AmountRows({ perYear }: { perYear: number }) {
   const a = amountsFor(perYear);
-  const row = "flex flex-col";
   const label = "font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant";
   return (
     <dl className="mt-4 border-t-2 border-evergreen/20 pt-4 space-y-3 font-body-md text-body-md">
-      <div className={row}>
-        <dt className={label}>Je geeft nu</dt>
-        <dd className="hero-title font-bold text-headline-md text-evergreen">
-          {formatEuro(a.perYear)} per jaar
-        </dd>
-      </div>
-      <div className={row}>
-        <dt className={label}>Looptijd</dt>
-        <dd className="font-bold">
-          {YEARS} jaar <span className="font-normal">(samen {formatEuro(a.total)})</span>
-        </dd>
-      </div>
-      <div className={`${row} bg-sandstone-beige -mx-2 px-2 py-2`}>
+      {/* Het netto bedrag is wat de gever echt voelt; dat staat voorop. */}
+      <div className="flex flex-col bg-sandstone-beige border-l-4 border-harvest-orange -mx-2 px-3 py-3">
         <dt className={label}>Kost je netto*</dt>
-        <dd className="font-bold">ca. {formatEuro(a.netPerYear)} per jaar</dd>
+        <dd className="hero-title font-bold text-[32px] leading-tight text-evergreen">
+          ca. {formatEuro(a.netPerYear)}
+          <span className="font-body-md text-body-md font-normal"> per jaar</span>
+        </dd>
+      </div>
+      <div className="flex justify-between gap-3 text-on-surface-variant">
+        <dt>Je geeft</dt>
+        <dd className="text-right">{formatEuro(a.perYear)} per jaar</dd>
+      </div>
+      <div className="flex justify-between gap-3 text-on-surface-variant">
+        <dt>Looptijd</dt>
+        <dd className="text-right">
+          {YEARS} jaar (samen {formatEuro(a.total)})
+        </dd>
       </div>
     </dl>
   );
@@ -375,12 +376,15 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
                       {summary.mealsPerYear} maaltijden per jaar, {YEARS} jaar lang
                     </p>
                     <p className="mt-2 font-body-md text-body-md">
-                      Je geeft <strong>{formatEuro(summary.perYear)} per jaar</strong>
+                      Netto kost het je ca.{" "}
+                      <strong className="text-harvest-orange text-body-lg">
+                        {formatEuro(summary.netPerYear)} per jaar*
+                      </strong>
+                      . Je geeft {formatEuro(summary.perYear)} per jaar
                       {form.termijn === "maand" && (
                         <> (ongeveer {formatEuroCents(monthlyAmount(summary.perYear))} per maand)</>
                       )}
-                      , samen {formatEuro(summary.total)} in {YEARS} jaar. Netto kost het je ca.{" "}
-                      <strong>{formatEuro(summary.netPerYear)} per jaar</strong>.
+                      , samen {formatEuro(summary.total)} in {YEARS} jaar.
                     </p>
                   </>
                 ) : (
@@ -388,6 +392,10 @@ export default function GiftFlow({ years, between }: { years: number[]; between?
                     Kies hierboven een bijdrage of vul je eigen bedrag in.
                   </p>
                 )}
+                <p className="mt-2 font-body-md text-label-sm opacity-80">
+                  * Bij een teruggave van {TAX_RATE_LABEL} via je aangifte inkomstenbelasting. Valt
+                  je inkomen in de eerste schijf, dan is het {TAX_RATE_LOW_LABEL}.
+                </p>
                 <a
                   href="#kies"
                   className="mt-3 inline-block font-label-sm text-label-sm underline underline-offset-4"
