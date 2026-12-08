@@ -2,16 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import GiftFlow from "@/components/anbi-gift/GiftFlow";
-import { FOUNDATION, PRICE_PER_MEAL, TAX_RATE_LABEL, YEARS } from "@/lib/anbi-gift/config";
-import { amountsFor, formatEuro, formatEuroCents, type GiftChoice } from "@/lib/anbi-gift/gift";
+import { FOUNDATION, TAX_RATE_LABEL, YEARS } from "@/lib/anbi-gift/config";
+import { amountForMeals, amountsFor, formatEuro, formatEuroCents, type GiftChoice } from "@/lib/anbi-gift/gift";
 import { focusRing, focusRingOnDark, primaryButton } from "@/components/nlmtd/styles";
 
 const STOPS: { meals: number; story: string }[] = [
   { meals: 12, story: "Iemand eet drie maanden lang elke week een gezonde maaltijd." },
   { meals: 24, story: "Een gezin van drie eet acht weken lang elke week samen." },
   { meals: 52, story: "Iemand eet een heel jaar lang elke week gezond." },
-  { meals: 104, story: "Twee mensen eten een heel jaar lang elke week gezond." },
-  { meals: 200, story: "Een avond in het buurthuis waar 200 mensen samen eten." },
+  { meals: 100, story: "Een gezin van vier eet een half jaar lang elke week samen." },
+  { meals: 250, story: "Vijf mensen eten een heel jaar lang elke week gezond." },
   { meals: 416, story: "Acht mensen eten een heel jaar lang elke week gezond." },
 ];
 
@@ -102,15 +102,15 @@ export default function GeefExperience({
   const story = useCustom
     ? `${meals} gezonde maaltijden per jaar, bij mensen in de buurt.`
     : STOPS[stop].story;
-  const perYear = meals * PRICE_PER_MEAL;
+  const perYear = amountForMeals(meals);
   const a = amountsFor(perYear);
 
   const fixed = useMemo((): { keuze: GiftChoice; eigenBedrag: string } => {
-    const pkg: Record<number, GiftChoice> = { 24: "gezin", 104: "jaar", 200: "avond" };
+    const pkg: Record<number, GiftChoice> = { 24: "gezin", 100: "jaar", 250: "avond" };
     return pkg[meals]
       ? { keuze: pkg[meals], eigenBedrag: "" }
-      : { keuze: "eigen", eigenBedrag: String(perYear) };
-  }, [meals, perYear]);
+      : { keuze: "eigen", eigenBedrag: String(amountForMeals(meals)) };
+  }, [meals]);
 
   const currentPct = (currentPerMonth / GOAL_PER_MONTH) * 100;
   const tabs: { id: Way; label: string; badge?: string }[] = [

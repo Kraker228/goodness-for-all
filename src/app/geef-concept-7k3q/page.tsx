@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { connection } from "next/server";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import GeefExperience from "@/components/geef/GeefExperience";
 import GiftFaq from "@/components/anbi-gift/GiftFaq";
+import PhotoBanner from "@/components/PhotoBanner";
 import { getSiteContent } from "@/lib/content";
 import { startYearOptions } from "@/lib/anbi-gift/config";
 
@@ -19,21 +19,11 @@ export const metadata: Metadata = {
 
 const HOW = [
   { icon: "touch_app", text: "Jij kiest hoeveel maaltijden" },
-  { icon: "storefront", text: "Wij brengen ze naar buurthuizen in Rotterdam en Den Haag" },
-  { icon: "favorite", text: "Mensen eten gezond, voor €1 per maaltijd" },
-];
-
-const PHOTOS = [
   {
-    src: "/images/home/carrousel-1.jpg",
-    alt: "Twee mannen voor Huiskamer Crooswijk, een van hen met een duim omhoog",
+    icon: "storefront",
+    text: "Wij brengen ze naar buurthuizen in Rotterdam en Den Haag",
   },
-  {
-    src: "/images/home/carrousel-2.jpg",
-    alt: "Vrijwilligers en een partner leveren maaltijden af in een buurthuis",
-  },
-  { src: "/images/impact/gallery-1.jpg", alt: "Twee mensen achter de bar van een buurthuis" },
-  { src: "/images/home/carrousel-3.jpg", alt: "Mensen pakken samen een doos maaltijden uit" },
+  { icon: "favorite", text: "Mensen krijgen daar een gezonde maaltijd" },
 ];
 
 export default async function GeefPage() {
@@ -61,19 +51,7 @@ export default async function GeefPage() {
           </div>
         </section>
 
-        <section className="grid grid-cols-2 md:grid-cols-4">
-          {PHOTOS.map((p) => (
-            <div key={p.src} className="relative aspect-[4/3]">
-              <Image
-                src={p.src}
-                alt={p.alt}
-                fill
-                sizes="(min-width: 768px) 25vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </section>
+        <PhotoBanner />
 
         <GiftFaq exclude={["Kan ik per maand betalen?"]} />
       </main>

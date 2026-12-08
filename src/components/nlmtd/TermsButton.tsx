@@ -24,7 +24,7 @@ export function TermsContent() {
       </Todo>
       <H>1. Wie zijn wij</H>
       <p>
-        Stichting Goodness for All (KvK 73004521, Van der Duijn van Maasdamweg 480, Rotterdam),
+        Stichting Goodness for All (KvK 97500739, Van der Duijn van Maasdamweg 480, Rotterdam),
         hierna “wij”. Dit aanbod is een experiment voor medewerkers van NLMTD. De maaltijden worden
         gemaakt door LAZY.
       </p>

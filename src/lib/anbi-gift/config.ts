@@ -3,8 +3,17 @@
  * stichting). Alle bedragen in hele euro's.
  */
 
-/** Wat een gever betaalt per maaltijd die hij mogelijk maakt (gelijk aan de bijdrage van bedrijven). */
-export const PRICE_PER_MEAL = 5;
+/**
+ * Twee maaltijden kosten €9: de één betaalt €8, de ander €1. Een gever betaalt
+ * hetzelfde: €9 voor elke twee maaltijden, dus €4,50 per maaltijd (gelijk aan
+ * de bijdrage van bedrijven). Reken met PRICE_PER_TWO_MEALS om centen te vermijden.
+ */
+export const PRICE_PER_TWO_MEALS = 9;
+export const PRICE_PER_MEAL = PRICE_PER_TWO_MEALS / 2;
+
+/** Betaalverzoek voor een eenmalige gift, zonder overeenkomst. */
+export const ONE_TIME_GIFT_URL =
+  "https://betaalverzoek.rabobank.nl/betaalverzoek/?id=V4-RGJdzSySXCkeTV_WskQ";
 
 /** Wettelijke minimale looptijd van een periodieke gift. */
 export const YEARS = 5;
@@ -27,8 +36,8 @@ export const FOUNDATION = {
   name: "Stichting Goodness for All",
   rsin: "868079194",
   rsinDisplay: "8680.79.194",
-  kvk: "73004521",
-  street: "Van der Duyn van Maasdamweg 480",
+  kvk: "97500739",
+  street: "Van der Duijn van Maasdamweg 480",
   city: "Rotterdam",
   email: "info@goodnessforall.nl",
   /** Rekeningnummer van de stichting. Leeg: dan staat het in de mail met de getekende overeenkomst. */
@@ -46,31 +55,27 @@ export type GiftPackage = {
   meals: number;
   title: string;
   story: string;
-  detail: string;
 };
 
+/** Met een gift krijgen mensen de maaltijden; zij betalen zelf niets. */
 export const PACKAGES: GiftPackage[] = [
   {
     id: "gezin",
     meals: 24,
     title: "Een gezin, acht weken lang",
-    story: "Een gezin van drie eet acht weken lang elke week samen een gezonde maaltijd.",
-    detail: "Zij betalen zelf €3 voor drie maaltijden.",
+    story: "Een gezin van drie krijgt acht weken lang elke week een gezonde maaltijd.",
   },
   {
     id: "jaar",
-    meals: 104,
-    title: "Twee mensen, een heel jaar",
-    story: "Twee mensen eten een jaar lang elke week een gezonde maaltijd.",
-    detail: "Zij betalen zelf €1 per maaltijd.",
+    meals: 100,
+    title: "Een gezin van vier, een half jaar lang",
+    story: "Een gezin van vier krijgt een half jaar lang elke week een gezonde maaltijd.",
   },
   {
     id: "avond",
-    meals: 200,
-    title: "Een avond voor 200 mensen",
-    story:
-      "Een avond in bijvoorbeeld Vadercentrum ADAM in Den Haag, waar 200 mensen samen mee-eten.",
-    detail: "Voor gemiddeld €1 per persoon.",
+    meals: 250,
+    title: "Vijf mensen eten dankzij jou een jaar lang elke week gezond",
+    story: "Of je sponsort bijvoorbeeld een avond voor 250 mensen.",
   },
 ];
 

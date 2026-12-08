@@ -62,7 +62,7 @@ Neem de maaltijddata (ondertitel, beschrijving, kcal, groenten, eiwit, gewicht, 
 6. "Stel je abonnement samen" (`id="samenstellen"`): zie sectie 5.
 7. "De smaken": per smaak een uitgebreid blok (`id="smaak-<id>"`) met sfeerfoto, naam, beschrijving, kcal/groenten/eiwit/gewicht, allergenen, uitklapbare ingrediënten en een link "Terug naar je abonnement". Wissel de foto links/rechts af op desktop.
 8. Veelgestelde vragen (details/summary).
-9. Footer met Stichting-gegevens (KvK 73004521, Van der Duijn van Maasdamweg 480, Rotterdam, info@goodnessforall.nl), link naar algemene voorwaarden, NLMTD-logo.
+9. Footer met Stichting-gegevens (KvK 97500739, Van der Duijn van Maasdamweg 480, Rotterdam, info@goodnessforall.nl), link naar algemene voorwaarden, NLMTD-logo.
 
 Alle teksten, de FAQ en de algemene voorwaarden staan in het prototype. Neem ze over, tenzij hieronder anders staat. Houd de gemarkeerde "nog te bepalen"-blokken in de algemene voorwaarden (herroepingsrecht, niet opgehaalde maaltijden) zichtbaar als conceptmarkering, zodat ik ze kan invullen.
 
