@@ -33,7 +33,7 @@ export const FOUNDATION = {
   rsin: "868079194",
   rsinDisplay: "8680.79.194",
   kvk: "97500739",
-  street: "Van der Duyn van Maasdamweg 480",
+  street: "Van der Duijn van Maasdamweg 480",
   city: "Rotterdam",
   email: "info@goodnessforall.nl",
   /** Rekeningnummer van de stichting. Leeg: dan staat het in de mail met de getekende overeenkomst. */
