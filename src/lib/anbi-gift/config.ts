@@ -32,7 +32,7 @@ export const FOUNDATION = {
   name: "Stichting Goodness for All",
   rsin: "868079194",
   rsinDisplay: "8680.79.194",
-  kvk: "73004521",
+  kvk: "97500739",
   street: "Van der Duyn van Maasdamweg 480",
   city: "Rotterdam",
   email: "info@goodnessforall.nl",
