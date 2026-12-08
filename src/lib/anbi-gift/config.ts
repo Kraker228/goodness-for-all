@@ -11,6 +11,10 @@
 export const PRICE_PER_TWO_MEALS = 9;
 export const PRICE_PER_MEAL = PRICE_PER_TWO_MEALS / 2;
 
+/** Betaalverzoek voor een eenmalige gift, zonder overeenkomst. */
+export const ONE_TIME_GIFT_URL =
+  "https://betaalverzoek.rabobank.nl/betaalverzoek/?id=V4-RGJdzSySXCkeTV_WskQ";
+
 /** Wettelijke minimale looptijd van een periodieke gift. */
 export const YEARS = 5;
 
@@ -51,30 +55,27 @@ export type GiftPackage = {
   meals: number;
   title: string;
   story: string;
-  detail: string;
 };
 
+/** Met een gift krijgen mensen de maaltijden; zij betalen zelf niets. */
 export const PACKAGES: GiftPackage[] = [
   {
     id: "gezin",
     meals: 24,
     title: "Een gezin, acht weken lang",
-    story: "Een gezin van drie eet acht weken lang elke week samen een gezonde maaltijd.",
-    detail: "Zij betalen zelf €3 voor drie maaltijden.",
+    story: "Een gezin van drie krijgt acht weken lang elke week een gezonde maaltijd.",
   },
   {
     id: "jaar",
     meals: 100,
     title: "Een gezin van vier, een half jaar lang",
-    story: "Een gezin van vier eet een half jaar lang elke week samen een gezonde maaltijd.",
-    detail: "Zij betalen zelf €1 per maaltijd.",
+    story: "Een gezin van vier krijgt een half jaar lang elke week een gezonde maaltijd.",
   },
   {
     id: "avond",
     meals: 250,
     title: "Vijf mensen eten dankzij jou een jaar lang elke week gezond",
     story: "Of je sponsort bijvoorbeeld een avond voor 250 mensen.",
-    detail: "Zij betalen zelf €1 per maaltijd.",
   },
 ];
 

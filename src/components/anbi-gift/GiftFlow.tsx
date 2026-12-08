@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   FOUNDATION,
   MIN_CUSTOM_AMOUNT,
+  ONE_TIME_GIFT_URL,
   PACKAGES,
   PRICE_PER_TWO_MEALS,
   TAX_RATE_LABEL,
@@ -31,7 +32,7 @@ import {
 } from "@/components/nlmtd/styles";
 
 const sectionTitle =
-  "hero-title font-bold text-headline-lg-mobile md:text-headline-lg text-evergreen";
+  "hero-title font-bold text-headline-lg-mobile md:text-[48px] md:leading-tight text-evergreen";
 
 /**
  * Bedragen onderaan een keuzekaart. Elke kaart heeft precies dezelfde opbouw
@@ -224,17 +225,16 @@ export default function GiftFlow({
           {/* Stap 1: kies je bijdrage */}
           <section
             id="kies"
-            className="scroll-mt-[184px] md:scroll-mt-[124px] bg-surface pt-section-gap-lg pb-section-gap-sm md:pb-section-gap-lg"
+            className="scroll-mt-[184px] md:scroll-mt-[124px] bg-surface py-section-gap-lg"
           >
             <div className="max-w-[1200px] mx-auto px-container-margin">
               <h2 className={sectionTitle}>Kies wat je elk jaar mogelijk maakt</h2>
-              <p className="mt-2 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
-                Voor elke {formatEuro(PRICE_PER_TWO_MEALS)} maak je twee maaltijden mogelijk, net
-                als bij onze zakelijke partners. Je verbindt je voor {YEARS} jaar, maar je betaalt per
-                jaar.
+              <p className="mt-3 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
+                Elke {formatEuro(PRICE_PER_TWO_MEALS)} is twee maaltijden. Je verbindt je voor{" "}
+                {YEARS} jaar en betaalt per jaar.
               </p>
 
-              <div className="mt-8 grid gap-gutter md:grid-cols-2 xl:grid-cols-4">
+              <div className="mt-10 grid gap-gutter md:grid-cols-2 xl:grid-cols-4">
                 {PACKAGES.map((pkg) => {
                   const selected = form.keuze === pkg.id;
                   return (
@@ -256,7 +256,7 @@ export default function GiftFlow({
                         {pkg.title}
                       </h3>
                       <p className="mt-2 font-body-md text-body-md text-on-surface-variant">
-                        {pkg.story} {pkg.detail}
+                        {pkg.story}
                       </p>
                       <div className="mt-auto">
                         <AmountRows perYear={packageAmount(pkg)} />
@@ -296,7 +296,7 @@ export default function GiftFlow({
                     htmlFor="gift-eigenBedrag"
                     className="mt-2 block font-body-md text-body-md text-on-surface-variant"
                   >
-                    Hoeveel wil je per jaar geven? Minimaal {formatEuro(MIN_CUSTOM_AMOUNT)}.
+                    Per jaar, minimaal {formatEuro(MIN_CUSTOM_AMOUNT)}.
                   </label>
                   <div className="mt-3 flex items-center gap-2">
                     <span className="font-bold text-headline-md">€</span>
@@ -332,13 +332,31 @@ export default function GiftFlow({
               </div>
 
               <p className="mt-6 max-w-3xl font-body-md text-label-sm text-on-surface-variant">
-                * Een periodieke gift is volledig aftrekbaar, zonder drempel. We rekenen met een
-                teruggave van {TAX_RATE_LABEL}, het hoogste tarief voor aftrekposten in 2026. Valt
-                je inkomen in de eerste belastingschijf, dan krijg je {TAX_RATE_LOW_LABEL} terug en
-                kost het je iets meer. Je krijgt de teruggave alleen als je aangifte
-                inkomstenbelasting doet, en de tarieven kunnen per jaar licht veranderen. Wij zijn
-                geen belastingadviseur.
+                * Een periodieke gift is volledig aftrekbaar. We rekenen met {TAX_RATE_LABEL}{" "}
+                teruggave, het hoogste tarief in 2026; in de eerste schijf is het{" "}
+                {TAX_RATE_LOW_LABEL}. Alleen als je aangifte doet. Wij zijn geen belastingadviseur.
               </p>
+
+              {/* Eenmalig geven, zonder overeenkomst */}
+              <div className="mt-12 border-2 border-evergreen bg-sandstone-beige p-8 flex flex-col md:flex-row md:items-center gap-6 md:justify-between">
+                <div>
+                  <h3 className="hero-title font-bold text-headline-md text-evergreen">
+                    Liever één keer geven?
+                  </h3>
+                  <p className="mt-2 font-body-md text-body-md text-on-surface-variant max-w-xl">
+                    Dat kan direct, zonder overeenkomst. Ook dan is elke €9 twee maaltijden. Een
+                    eenmalige gift is alleen boven een drempel aftrekbaar.
+                  </p>
+                </div>
+                <a
+                  href={ONE_TIME_GIFT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`shrink-0 ${primaryButton} ${focusRing} !bg-evergreen !text-sandstone-beige`}
+                >
+                  Geef eenmalig
+                </a>
+              </div>
             </div>
           </section>
 
@@ -383,9 +401,8 @@ export default function GiftFlow({
             <form onSubmit={submit} noValidate className="space-y-8">
               <div>
                 <h2 className={sectionTitle}>Leg je gift vast</h2>
-                <p className="mt-2 font-body-lg text-body-lg text-on-surface-variant">
-                  Met deze gegevens maken we je overeenkomst. Je krijgt hem direct per mail om te
-                  ondertekenen. Er wordt nog niets afgeschreven.
+                <p className="mt-3 font-body-lg text-body-lg text-on-surface-variant">
+                  Hiermee maken we je overeenkomst. Er wordt nog niets afgeschreven.
                 </p>
               </div>
 
@@ -417,8 +434,7 @@ export default function GiftFlow({
                   </p>
                 )}
                 <p className="mt-2 font-body-md text-label-sm opacity-80">
-                  * Bij een teruggave van {TAX_RATE_LABEL} via je aangifte inkomstenbelasting. Valt
-                  je inkomen in de eerste schijf, dan is het {TAX_RATE_LOW_LABEL}.
+                  * Bij {TAX_RATE_LABEL} teruggave; in de eerste schijf {TAX_RATE_LOW_LABEL}.
                 </p>
                 <a
                   href={editHref}
@@ -496,15 +512,14 @@ export default function GiftFlow({
                   </div>
                 </div>
                 <p className="mt-4 font-body-md text-label-sm text-on-surface-variant">
-                  Je maakt het bedrag zelf over, met je transactienummer als omschrijving. Een
-                  automatische incasso komt later beschikbaar.
+                  Je maakt het bedrag zelf over, met je transactienummer als omschrijving.
                 </p>
               </Fieldset>
 
               <Fieldset title="2. Over jou">
                 <p className="font-body-md text-label-sm text-on-surface-variant mb-4">
-                  De Belastingdienst vraagt om deze gegevens in de overeenkomst. Je
-                  burgerservicenummer vul je zelf in op de overeenkomst: dat slaan wij niet op.
+                  De Belastingdienst vraagt deze gegevens. Je burgerservicenummer vul je zelf in op
+                  de overeenkomst; dat slaan wij niet op.
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {textInput("voornamen", "Voornamen (voluit)", { autoComplete: "given-name" })}
@@ -532,8 +547,7 @@ export default function GiftFlow({
               <Fieldset title="3. Afspraken">
                 {textInput("partnerNaam", "Naam van je fiscale partner", { optional: true })}
                 <p className="mt-1 font-body-md text-label-sm text-on-surface-variant">
-                  Ben je getrouwd of geregistreerd partner? Dan tekent je partner ook mee. Je kunt
-                  de aftrek dan opvoeren bij wie dat het meeste oplevert.
+                  Getrouwd of geregistreerd partner? Dan tekent je partner mee.
                 </p>
 
                 <label className="mt-6 flex items-start gap-3 cursor-pointer font-body-md text-body-md">
@@ -600,8 +614,7 @@ export default function GiftFlow({
                   {status === "sending" ? "Bezig met versturen..." : "Stuur mij de overeenkomst"}
                 </button>
                 <p className="font-body-md text-label-sm text-on-surface-variant">
-                  Je ontvangt de overeenkomst direct per mail. Lees hoe we met je gegevens omgaan in
-                  onze{" "}
+                  Lees hoe we met je gegevens omgaan in onze{" "}
                   <a href="/privacy" className="underline underline-offset-4">
                     privacyverklaring
                   </a>

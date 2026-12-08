@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { connection } from "next/server";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PhotoBanner from "@/components/PhotoBanner";
 import GiftFlow from "@/components/anbi-gift/GiftFlow";
 import GiftFaq from "@/components/anbi-gift/GiftFaq";
 import { getSiteContent } from "@/lib/content";
-import {
-  FOUNDATION,
-  TAX_RATE_LABEL,
-  startYearOptions,
-} from "@/lib/anbi-gift/config";
+import { FOUNDATION, TAX_RATE_LABEL, startYearOptions } from "@/lib/anbi-gift/config";
 import { focusRingOnDark, primaryButton } from "@/components/nlmtd/styles";
 
 export const metadata: Metadata = {
@@ -27,21 +23,69 @@ export const metadata: Metadata = {
 };
 
 const sectionTitle =
-  "hero-title font-bold text-headline-lg-mobile md:text-headline-lg text-evergreen";
-
-const WE_DO = [
-  "We sturen je direct per mail de overeenkomst, al ingevuld, met je eigen transactienummer.",
-  "Onze penningmeester tekent mee en stuurt je binnen vijf werkdagen de complete overeenkomst en het rekeningnummer.",
-  "We zetten je bijdrage om in maaltijden bij buurthuizen en andere vaste plekken in Rotterdam en Den Haag.",
-  "Elk voorjaar krijg je je persoonlijke rapport, en in het najaar een korte update.",
-];
+  "hero-title font-bold text-headline-lg-mobile md:text-[48px] md:leading-tight text-evergreen";
 
 const YOU_DO = [
-  "Kies je bijdrage en vul het formulier hieronder in. Dat kost je drie minuten.",
-  "Controleer de overeenkomst, vul je burgerservicenummer in, onderteken en mail hem terug.",
-  "Maak na ontvangst van de getekende overeenkomst je bijdrage over, met je transactienummer als omschrijving. Elk jaar opnieuw, vijf jaar lang.",
-  `Vul in je aangifte bij Giften de periodieke gift in, met RSIN ${FOUNDATION.rsinDisplay} en je transactienummer.`,
+  "Kies je bijdrage en vul het formulier in.",
+  "Vul je burgerservicenummer in op de overeenkomst, onderteken en mail hem terug.",
+  "Maak je bijdrage over met je transactienummer als omschrijving. Elk jaar, vijf jaar lang.",
+  `Zet de gift in je aangifte, met ons RSIN ${FOUNDATION.rsinDisplay}.`,
 ];
+
+const WE_DO = [
+  "We mailen je direct de ingevulde overeenkomst.",
+  "Onze penningmeester tekent binnen vijf werkdagen mee.",
+  "We zetten je bijdrage om in maaltijden bij buurthuizen in Rotterdam en Den Haag.",
+  "Elk voorjaar krijg je een rapport, in het najaar een korte update.",
+];
+
+const RETURNS = [
+  {
+    icon: "description",
+    when: "Elk voorjaar",
+    title: "Je rapport",
+    text: "Hoeveel maaltijden je mogelijk maakte, en waar ze terechtkwamen.",
+  },
+  {
+    icon: "receipt_long",
+    when: "Begin van het jaar",
+    title: "Alles voor je aangifte",
+    text: "Wat je gaf, met ons RSIN en je transactienummer.",
+  },
+  {
+    icon: "mark_email_unread",
+    when: "In het najaar",
+    title: "Een korte update",
+    text: "Hoe het gaat. Geen nieuwsbrief vol vragen om meer.",
+  },
+];
+
+function Steps({
+  items,
+  badge,
+  dark,
+}: {
+  items: string[];
+  badge: (i: number) => string;
+  dark?: boolean;
+}) {
+  return (
+    <ol className="mt-6 space-y-5">
+      {items.map((step, i) => (
+        <li key={step} className="flex gap-4">
+          <span
+            className={`shrink-0 w-9 h-9 font-cta font-bold flex items-center justify-center text-evergreen ${
+              dark ? "bg-sandstone-beige" : "bg-harvest-orange"
+            }`}
+          >
+            {badge(i)}
+          </span>
+          <span className="font-body-lg text-body-lg pt-0.5">{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default async function AnbiGiftPage() {
   // Per verzoek renderen, zodat de keuze voor het startjaar altijd klopt.
@@ -54,53 +98,39 @@ export default async function AnbiGiftPage() {
       <Header active="/ANBI-gift" settings={settings} />
       <main>
         {/* Hero */}
-        <section className="bg-evergreen text-sandstone-beige py-section-gap-sm md:py-section-gap-lg">
-          <div className="max-w-[1200px] mx-auto px-container-margin grid gap-10 lg:grid-cols-[1.2fr_1fr] items-center">
-            <div>
-              <p className="inline-block bg-harvest-orange text-evergreen font-label-sm text-label-sm uppercase tracking-widest px-3 py-1 mb-6">
-                Decemberactie · periodieke ANBI-gift
-              </p>
-              <h1 className="hero-title font-bold text-[44px] md:text-[64px] leading-none">
-                Geen woorden, maar maaltijden.
-              </h1>
-              <p className="mt-6 font-body-lg text-body-lg md:text-2xl opacity-90 max-w-xl">
-                Leg vijf jaar lang vast hoeveel gezonde maaltijden jij elk jaar mogelijk maakt. Voor
-                €9 maak je twee maaltijden mogelijk. De Belastingdienst betaalt tot {TAX_RATE_LABEL}{" "}
-                mee.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <a href="#kies" className={`${primaryButton} ${focusRingOnDark}`}>
-                  Kies je bijdrage
-                </a>
-                <a
-                  href="#zo-werkt-het"
-                  className={`inline-flex items-center justify-center border-2 border-sandstone-beige px-8 py-4 font-cta text-cta uppercase tracking-widest hover:bg-sandstone-beige hover:text-evergreen transition-colors ${focusRingOnDark}`}
-                >
-                  Zo werkt het
-                </a>
-              </div>
-              <p className="mt-8 border-l-4 border-harvest-orange pl-4 font-body-md text-body-md opacity-90 max-w-xl">
-                <strong>Teken je nog in december?</strong> Dan kan je eerste gift al meetellen in je
-                aangifte over {years[0]}. Daarvoor moeten we de overeenkomst vóór 31 december
-                allebei getekend hebben en moet je eerste bijdrage in {years[0]} binnen zijn.
-              </p>
+        <section className="bg-evergreen text-sandstone-beige py-section-gap-lg">
+          <div className="max-w-[1200px] mx-auto px-container-margin">
+            <p className="inline-block bg-harvest-orange text-evergreen font-label-sm text-label-sm uppercase tracking-widest px-3 py-1 mb-8">
+              Decemberactie · periodieke ANBI-gift
+            </p>
+            <h1 className="hero-title font-bold text-[48px] md:text-[88px] leading-none max-w-4xl">
+              Geen woorden, maar maaltijden.
+            </h1>
+            <p className="mt-8 font-body-lg text-body-lg md:text-2xl opacity-90 max-w-2xl">
+              Voor €9 maak je twee gezonde maaltijden mogelijk. Leg het vijf jaar vast, dan betaalt
+              de Belastingdienst tot {TAX_RATE_LABEL} mee.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a href="#kies" className={`${primaryButton} ${focusRingOnDark}`}>
+                Kies je bijdrage
+              </a>
+              <a
+                href="#zo-werkt-het"
+                className={`inline-flex items-center justify-center border-2 border-sandstone-beige px-8 py-4 font-cta text-cta uppercase tracking-widest hover:bg-sandstone-beige hover:text-evergreen transition-colors ${focusRingOnDark}`}
+              >
+                Zo werkt het
+              </a>
             </div>
-            <div className="relative">
-              <Image
-                src="/images/home/carrousel-2.jpg"
-                alt="Vrijwilligers en een partner leveren maaltijden af in een buurthuis"
-                width={1200}
-                height={800}
-                priority
-                sizes="(min-width: 1024px) 480px, 100vw"
-                className="w-full h-auto border-4 border-sandstone-beige"
-              />
-              <p className="absolute -bottom-5 left-4 right-4 md:left-auto md:right-6 md:max-w-[300px] bg-harvest-orange text-evergreen p-4 font-body-md text-body-md font-bold">
-                Put your money where your mouth is. Mits je het zelf kunt missen, natuurlijk.
-              </p>
-            </div>
+            <p className="mt-10 border-l-4 border-harvest-orange pl-4 font-body-md text-body-md opacity-90 max-w-2xl">
+              <strong>
+                Teken je vóór 31 december en maak je je eerste bijdrage dit jaar over?
+              </strong>{" "}
+              Dan telt die al mee voor {years[0]}.
+            </p>
           </div>
         </section>
+
+        <PhotoBanner />
 
         {/* Keuze, uitleg en formulier */}
         <GiftFlow
@@ -110,88 +140,46 @@ export default async function AnbiGiftPage() {
               {/* Wie doet wat */}
               <section
                 id="zo-werkt-het"
-                className="scroll-mt-[184px] md:scroll-mt-[124px] bg-surface py-section-gap-sm md:py-section-gap-lg"
+                className="scroll-mt-[184px] md:scroll-mt-[124px] bg-surface py-section-gap-lg"
               >
                 <div className="max-w-[1200px] mx-auto px-container-margin">
-                  <h2 className={sectionTitle}>Zo werkt het: wie doet wat</h2>
-                  <p className="mt-2 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
-                    Sinds 2014 heb je geen notaris meer nodig. Een schriftelijke overeenkomst tussen
-                    jou en ons is genoeg. Die maken we voor je klaar.
+                  <h2 className={sectionTitle}>Zo werkt het</h2>
+                  <p className="mt-3 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
+                    Geen notaris nodig: een overeenkomst tussen jou en ons is genoeg. Die maken wij
+                    klaar.
                   </p>
-                  <div className="mt-8 grid gap-gutter md:grid-cols-2">
-                    <div className="border-2 border-evergreen p-6 bg-pure-mist">
+                  <div className="mt-10 grid gap-gutter md:grid-cols-2">
+                    <div className="border-2 border-evergreen p-8 bg-pure-mist">
                       <h3 className="hero-title font-bold text-headline-md text-evergreen">
                         Wat jij doet
                       </h3>
-                      <ol className="mt-4 space-y-4">
-                        {YOU_DO.map((step, i) => (
-                          <li key={step} className="flex gap-4">
-                            <span className="shrink-0 w-9 h-9 bg-harvest-orange text-evergreen font-cta font-bold flex items-center justify-center">
-                              {i + 1}
-                            </span>
-                            <span className="font-body-md text-body-md">{step}</span>
-                          </li>
-                        ))}
-                      </ol>
+                      <Steps items={YOU_DO} badge={(i) => String(i + 1)} />
                     </div>
-                    <div className="border-2 border-evergreen p-6 bg-evergreen text-sandstone-beige">
+                    <div className="border-2 border-evergreen p-8 bg-evergreen text-sandstone-beige">
                       <h3 className="hero-title font-bold text-headline-md">Wat wij doen</h3>
-                      <ol className="mt-4 space-y-4">
-                        {WE_DO.map((step, i) => (
-                          <li key={step} className="flex gap-4">
-                            <span className="shrink-0 w-9 h-9 bg-sandstone-beige text-evergreen font-cta font-bold flex items-center justify-center">
-                              {String.fromCharCode(65 + i)}
-                            </span>
-                            <span className="font-body-md text-body-md opacity-95">{step}</span>
-                          </li>
-                        ))}
-                      </ol>
+                      <Steps items={WE_DO} badge={(i) => String.fromCharCode(65 + i)} dark />
                     </div>
                   </div>
-                  <p className="mt-6 font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                    Goodness for All is een erkende ANBI. Bekijk onze gegevens, het beleidsplan en
-                    het jaarverslag op de{" "}
+                  <p className="mt-8 font-body-md text-body-md text-on-surface-variant max-w-3xl">
+                    Goodness for All is een erkende ANBI. Onze gegevens en jaarverslagen staan op de{" "}
                     <Link
                       href="/anbi"
                       className="font-bold underline underline-offset-4 hover:text-harvest-orange"
                     >
                       ANBI-pagina
                     </Link>
-                    . Je kunt onze status ook zelf controleren in het ANBI-register van de
-                    Belastingdienst.
+                    .
                   </p>
                 </div>
               </section>
 
               {/* Wat je terugkrijgt */}
-              <section className="bg-sandstone-beige py-section-gap-sm md:py-section-gap-lg">
+              <section className="bg-sandstone-beige py-section-gap-lg">
                 <div className="max-w-[1200px] mx-auto px-container-margin">
                   <h2 className={sectionTitle}>Wat je van ons terugkrijgt</h2>
-                  <p className="mt-2 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
-                    Je geeft vijf jaar lang. Dan wil je ook vijf jaar lang zien wat het oplevert.
-                  </p>
-                  <div className="mt-8 grid gap-gutter md:grid-cols-3">
-                    {[
-                      {
-                        icon: "description",
-                        when: "Elk voorjaar",
-                        title: "Je persoonlijke rapport",
-                        text: "Hoeveel maaltijden je mogelijk hebt gemaakt, op welke plekken ze zijn uitgegeven en wat dat betekende voor de mensen die ze kregen. Met verhalen uit de buurthuizen.",
-                      },
-                      {
-                        icon: "receipt_long",
-                        when: "Begin van het jaar",
-                        title: "Alles voor je aangifte",
-                        text: `Een overzicht van wat je het afgelopen jaar gaf, met ons RSIN (${FOUNDATION.rsinDisplay}) en je transactienummer. Dan vul je het in één keer goed in.`,
-                      },
-                      {
-                        icon: "mark_email_unread",
-                        when: "In het najaar",
-                        title: "Een korte update",
-                        text: "Hoe het gaat, wat er nieuw is en een herinnering voor je volgende bijdrage. Geen nieuwsbrief vol vragen om meer.",
-                      },
-                    ].map((card) => (
-                      <div key={card.title} className="bg-pure-mist border-2 border-evergreen p-6">
+                  <div className="mt-10 grid gap-gutter md:grid-cols-3">
+                    {RETURNS.map((card) => (
+                      <div key={card.title} className="bg-pure-mist border-2 border-evergreen p-8">
                         <span className="material-symbols-outlined text-harvest-orange text-4xl">
                           {card.icon}
                         </span>
