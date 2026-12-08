@@ -229,18 +229,12 @@ collections:
                 name: gallery
                 widget: list
                 fields:
-                  - { label: Placeholder, name: placeholder, widget: boolean, required: false }
-                  - { label: Placeholdertekst, name: text, widget: string, required: false }
                   - { label: Afbeelding, name: image, widget: image, required: false }
                   - { label: Alt-tekst, name: alt, widget: string, required: false }
               - label: Onderzoek
                 name: research
                 widget: object
                 fields:
-                  - { label: Titel, name: title, widget: string }
-                  - { label: Tekst, name: text, widget: text }
-                  - { label: Knoplabel, name: buttonLabel, widget: string }
-                  - { label: Knop URL, name: buttonHref, widget: string }
                   - { label: SROI eyebrow, name: sroiEyebrow, widget: string }
                   - { label: SROI titel, name: sroiTitle, widget: string }
                   - { label: SROI tekst, name: sroiText, widget: text }

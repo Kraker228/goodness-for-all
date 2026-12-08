@@ -5,7 +5,7 @@ import {
   FOUNDATION,
   MIN_CUSTOM_AMOUNT,
   PACKAGES,
-  PRICE_PER_MEAL,
+  PRICE_PER_TWO_MEALS,
   TAX_RATE_LABEL,
   TAX_RATE_LOW_LABEL,
   YEARS,
@@ -229,8 +229,8 @@ export default function GiftFlow({
             <div className="max-w-[1200px] mx-auto px-container-margin">
               <h2 className={sectionTitle}>Kies wat je elk jaar mogelijk maakt</h2>
               <p className="mt-2 max-w-3xl font-body-lg text-body-lg text-on-surface-variant">
-                Elke maaltijd die jij mogelijk maakt kost je {formatEuro(PRICE_PER_MEAL)}, net als
-                bij onze zakelijke partners. Je verbindt je voor {YEARS} jaar, maar je betaalt per
+                Voor elke {formatEuro(PRICE_PER_TWO_MEALS)} maak je twee maaltijden mogelijk, net
+                als bij onze zakelijke partners. Je verbindt je voor {YEARS} jaar, maar je betaalt per
                 jaar.
               </p>
 
@@ -303,7 +303,7 @@ export default function GiftFlow({
                     <input
                       id="gift-eigenBedrag"
                       inputMode="numeric"
-                      placeholder="250"
+                      placeholder="450"
                       value={form.eigenBedrag}
                       onChange={(e) => {
                         set("eigenBedrag", e.target.value);

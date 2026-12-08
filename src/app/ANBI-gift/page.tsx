@@ -9,7 +9,6 @@ import GiftFaq from "@/components/anbi-gift/GiftFaq";
 import { getSiteContent } from "@/lib/content";
 import {
   FOUNDATION,
-  PRICE_PER_MEAL,
   TAX_RATE_LABEL,
   startYearOptions,
 } from "@/lib/anbi-gift/config";
@@ -66,7 +65,8 @@ export default async function AnbiGiftPage() {
               </h1>
               <p className="mt-6 font-body-lg text-body-lg md:text-2xl opacity-90 max-w-xl">
                 Leg vijf jaar lang vast hoeveel gezonde maaltijden jij elk jaar mogelijk maakt. Voor
-                €{PRICE_PER_MEAL} per maaltijd. De Belastingdienst betaalt tot {TAX_RATE_LABEL} mee.
+                €9 maak je twee maaltijden mogelijk. De Belastingdienst betaalt tot {TAX_RATE_LABEL}{" "}
+                mee.
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <a href="#kies" className={`${primaryButton} ${focusRingOnDark}`}>

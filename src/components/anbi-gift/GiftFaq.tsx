@@ -28,7 +28,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Waar komen de maaltijden terecht?",
-    a: "Bij buurthuizen, huiskamers en andere vaste plekken in Rotterdam en Den Haag waar mensen komen die niet makkelijk aan gezond eten komen. Zij betalen zelf een klein bedrag, meestal €1 per maaltijd. In je jaarlijkse rapport lees je precies waar jouw maaltijden zijn uitgegeven.",
+    a: "Bij buurthuizen, huiskamers en andere vaste plekken in Rotterdam en Den Haag waar mensen komen die niet makkelijk aan gezond eten komen. Zij betalen zelf een klein bedrag, meestal €1 per maaltijd. Die euro blijft in de kas van het buurthuis, ter ondersteuning van de vrijwilligers die helpen bij het uitdelen. In je jaarlijkse rapport lees je precies waar jouw maaltijden zijn uitgegeven.",
   },
   {
     q: "Ik wil meer geven dan hier staat, of als bedrijf.",

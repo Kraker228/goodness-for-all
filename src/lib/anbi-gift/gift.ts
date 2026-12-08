@@ -2,7 +2,7 @@ import {
   MAX_CUSTOM_AMOUNT,
   MIN_CUSTOM_AMOUNT,
   PACKAGES,
-  PRICE_PER_MEAL,
+  PRICE_PER_TWO_MEALS,
   TAX_RATE,
   YEARS,
   type GiftPackage,
@@ -18,19 +18,30 @@ export type GiftAmounts = {
   mealsTotal: number;
 };
 
+/** Hele maaltijden voor een bedrag, naar beneden afgerond (€9 = twee maaltijden). */
+export function mealsFor(amount: number): number {
+  return Math.floor((amount * 2) / PRICE_PER_TWO_MEALS);
+}
+
+/** Jaarbedrag in hele euro's voor een aantal maaltijden, naar boven afgerond. */
+export function amountForMeals(meals: number): number {
+  return Math.ceil((meals * PRICE_PER_TWO_MEALS) / 2);
+}
+
 /** Bedragen voor een jaarbedrag in hele euro's. */
 export function amountsFor(perYear: number): GiftAmounts {
+  const mealsPerYear = mealsFor(perYear);
   return {
     perYear,
     total: perYear * YEARS,
     netPerYear: Math.round(perYear * (1 - TAX_RATE)),
-    mealsPerYear: Math.floor(perYear / PRICE_PER_MEAL),
-    mealsTotal: Math.floor(perYear / PRICE_PER_MEAL) * YEARS,
+    mealsPerYear,
+    mealsTotal: mealsPerYear * YEARS,
   };
 }
 
 export function packageAmount(pkg: GiftPackage): number {
-  return pkg.meals * PRICE_PER_MEAL;
+  return amountForMeals(pkg.meals);
 }
 
 /** Jaarbedrag bij een keuze; null als een eigen bedrag ontbreekt of ongeldig is. */

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { PACKAGES } from "./config";
 import {
+  amountForMeals,
   amountsFor,
   euroInWords,
   makeTransactionNumber,
+  mealsFor,
   packageAmount,
   parseEuroInput,
   validateGift,
@@ -12,20 +14,29 @@ import {
 } from "./gift";
 
 describe("bedragen", () => {
-  it("rekent de pakketten met €5 per maaltijd", () => {
-    expect(PACKAGES.map(packageAmount)).toEqual([120, 520, 1000]);
+  it("rekent de pakketten met €9 voor twee maaltijden", () => {
+    expect(PACKAGES.map((p) => p.meals)).toEqual([24, 100, 250]);
+    expect(PACKAGES.map(packageAmount)).toEqual([108, 450, 1125]);
   });
 
   it("toont totaal en netto kosten", () => {
-    expect(amountsFor(120)).toEqual({
-      perYear: 120,
-      total: 600,
-      netPerYear: 75,
+    expect(amountsFor(108)).toEqual({
+      perYear: 108,
+      total: 540,
+      netPerYear: 67,
       mealsPerYear: 24,
       mealsTotal: 120,
     });
-    expect(amountsFor(520).netPerYear).toBe(325);
-    expect(amountsFor(1000).netPerYear).toBe(624);
+    expect(amountsFor(450)).toMatchObject({ total: 2250, netPerYear: 281, mealsTotal: 500 });
+    expect(amountsFor(1125)).toMatchObject({ total: 5625, netPerYear: 702, mealsTotal: 1250 });
+  });
+
+  it("rondt een eigen bedrag af naar hele maaltijden", () => {
+    expect(mealsFor(50)).toBe(11);
+    expect(mealsFor(9)).toBe(2);
+    expect(mealsFor(13)).toBe(2);
+    expect(amountForMeals(25)).toBe(113);
+    expect(mealsFor(amountForMeals(25))).toBe(25);
   });
 
   it("leest eigen bedragen", () => {
@@ -34,7 +45,7 @@ describe("bedragen", () => {
     expect(parseEuroInput("12,50")).toBeNull();
     expect(yearAmount("eigen", "40")).toBeNull();
     expect(yearAmount("eigen", "50")).toBe(50);
-    expect(yearAmount("jaar", "")).toBe(520);
+    expect(yearAmount("jaar", "")).toBe(450);
   });
 });
 

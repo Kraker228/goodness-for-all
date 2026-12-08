@@ -4,8 +4,6 @@ import Footer from "@/components/Footer";
 import Counter from "@/components/home/Counter";
 import ParticleField from "@/components/impact/ParticleField";
 import LocationsMap from "@/components/impact/LocationsMap";
-import ReportModal from "@/components/impact/ReportModal";
-import ObfuscatedMailto from "@/components/impact/ObfuscatedMailto";
 import { getSiteContent } from "@/lib/content";
 
 const site = getSiteContent();
@@ -72,56 +70,26 @@ export default function ImpactPage() {
         </section>
 
         <section className="max-w-[1200px] mx-auto px-container-margin py-section-gap-sm">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {impact.gallery.map((item, index) =>
-              item.placeholder ? (
-                <ObfuscatedMailto
-                  key={`placeholder-${index}`}
-                  user="info"
-                  domain="goodnessforall.nl"
-                  subject="Foto's voor Goodness for All"
-                  className="group aspect-square bg-surface-variant flex items-center justify-center border-2 border-dashed border-evergreen/30 p-base text-center transition-colors hover:border-harvest-orange hover:bg-sandstone-beige/40"
-                >
-                  <span className="font-label-sm text-label-sm text-evergreen/50 transition-colors group-hover:text-harvest-orange">
-                    {item.text}
-                  </span>
-                </ObfuscatedMailto>
-              ) : (
-                <div
-                  key={item.image}
-                  className="aspect-square bg-surface-variant relative overflow-hidden"
-                >
-                  {/* Standaard in kleur; bij hover wordt de foto zwart-wit. */}
-                  <img
-                    className="object-cover w-full h-full transition-all duration-500 hover:grayscale"
-                    alt={item.alt}
-                    src={item.image}
-                  />
-                </div>
-              ),
-            )}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {impact.gallery.map((item) => (
+              <div key={item.image} className="aspect-square bg-surface-variant relative overflow-hidden">
+                {/* Standaard in kleur; bij hover wordt de foto zwart-wit. */}
+                <img
+                  className="object-cover w-full h-full transition-all duration-500 hover:grayscale"
+                  alt={item.alt}
+                  src={item.image}
+                />
+              </div>
+            ))}
           </div>
         </section>
 
-        <section className="max-w-[1200px] mx-auto px-container-margin py-section-gap-sm md:py-section-gap-lg grid md:grid-cols-2 gap-12 items-start">
-          <div className="bg-evergreen p-section-gap-sm text-pure-mist border-2 border-evergreen transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[8px_8px_0_0_#ED961D]">
-            <h2 className="font-headline-md text-headline-md text-harvest-orange mb-6">
-              {impact.research.title}
-            </h2>
-            <div className="font-body-md text-body-md space-y-4 mb-8">
-              <p>{impact.research.text}</p>
-            </div>
-            <ReportModal
-              buttonLabel={impact.research.buttonLabel}
-              title={impact.research.reportModalTitle}
-              text={impact.research.reportModalText}
-            />
-          </div>
+        <section className="max-w-[1200px] mx-auto px-container-margin py-section-gap-sm md:py-section-gap-lg">
           <a
             href={impact.research.sroiHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group p-section-gap-sm bg-sandstone-beige/30 border-2 border-evergreen self-stretch flex flex-col justify-center transition-all duration-200 ease-out hover:-translate-y-1 hover:bg-sandstone-beige hover:shadow-[8px_8px_0_0_#334E1F]"
+            className="group max-w-3xl p-section-gap-sm bg-sandstone-beige/30 border-2 border-evergreen flex flex-col justify-center transition-all duration-200 ease-out hover:-translate-y-1 hover:bg-sandstone-beige hover:shadow-[8px_8px_0_0_#334E1F]"
           >
             <h3 className="font-label-sm text-label-sm text-evergreen uppercase mb-4 tracking-widest flex items-center gap-2">
               {impact.research.sroiEyebrow}

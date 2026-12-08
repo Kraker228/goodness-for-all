@@ -82,7 +82,7 @@
     "metaDescription": "Geen honger meer in Nederland. De één betaalt wat meer voor lekker en gemakkelijk, zodat de ander eindelijk óók beter kan eten.",
     "hero": {
       "image": "/images/home/hero-beter-eten.webp",
-      "imageAlt": "[We leveren nu ook met trots aan Amina Hussen Krachtvrouwen Oude Westen]",
+      "imageAlt": "We leveren nu ook met trots aan Amina Hussen Krachtvrouwen Oude Westen",
       "title": "Beter eten voor iedereen.",
       "text": "Geen honger meer in Nederland. De één betaalt wat meer voor lekker en gemakkelijk, zodat de ander eindelijk óók beter kan eten.",
       "buttonLabel": "Lees ons verhaal",
@@ -125,36 +125,6 @@
           "title": "Folkert is begonnen!",
           "date": "donderdag 22 oktober",
           "youtubeUrl": "https://youtube.com/shorts/GyPBUxNchLM"
-        },
-        {
-          "number": 4,
-          "title": "",
-          "date": "dinsdag 10 november",
-          "youtubeUrl": ""
-        },
-        {
-          "number": 5,
-          "title": "",
-          "date": "dinsdag 17 november",
-          "youtubeUrl": ""
-        },
-        {
-          "number": 6,
-          "title": "",
-          "date": "dinsdag 24 november",
-          "youtubeUrl": ""
-        },
-        {
-          "number": 7,
-          "title": "",
-          "date": "dinsdag 1 december",
-          "youtubeUrl": ""
-        },
-        {
-          "number": 8,
-          "title": "",
-          "date": "dinsdag 8 december",
-          "youtubeUrl": ""
         }
       ]
     },
@@ -167,8 +137,8 @@
     "hungerCarousel": {
       "slides": [
         {
-          "body": "mensen in Nederland ervaren wekelijks honger.",
-          "lead": "450.000",
+          "body": "mensen in Nederland leven in armoede en ervaren wekelijks voedselnood.",
+          "lead": "521.000",
           "imageAlt": "Twee mannen voor Huiskamer Crooswijk, een van hen met een duim omhoog",
           "image": "/images/home/carrousel-1.jpg"
         },
@@ -197,7 +167,7 @@
     "metaTitle": "Partners | Goodness for All",
     "hero": {
       "leftTitle": "Het is ook jullie stad.",
-      "leftText": "Samen bouwen we aan een stad zonder honger. Uw organisatie kan het verschil maken voor duizenden buurtgenoten, en zo bijdragen aan een prettiger vestigingsklimaat en fijne werkplek.",
+      "leftText": "Samen bouwen we aan een stad zonder honger. Je organisatie kan het verschil maken voor duizenden buurtgenoten, en zo bijdragen aan een prettiger vestigingsklimaat en fijne werkplek.",
       "povertyText": "In Nederland leven 521.000 mensen in armoede en 1,1 miljoen mensen net boven de armoedegrens. Ondanks veel goede initiatieven wordt niet iedereen bereikt.",
       "povertySource": "Bron: CBS, 25 november 2026 (voorlopige armoedecijfers 2025).",
       "impactTitle": "Het model werkt.",
@@ -206,17 +176,16 @@
       "impactParagraph3": "",
       "rightTitle": "Word Goodness for All Impact Partner",
       "badges": [
-        "CSRD PROOF",
-        "ESG COMPLIANT"
+        "Bruikbaar in je CSRD/ESG-rapportage"
       ],
-      "rightText": "Geef concreet invulling aan uw ambities en rapportageverplichtingen (CSRD/ESG) terwijl u direct bijdraagt aan lokale voedselzekerheid in de stad waar jullie actief zijn.",
-      "buttonLabel": "Kies uw impact niveau",
+      "rightText": "Geef concreet invulling aan je ambities en rapportageverplichtingen (CSRD/ESG) terwijl je direct bijdraagt aan lokale voedselzekerheid in de stad waar jullie actief zijn.",
+      "buttonLabel": "Kies je impactniveau",
       "buttonHref": "#impact-niveau"
     },
-    "pricingTitle": "Kies uw impact niveau",
+    "pricingTitle": "Kies je impactniveau",
     "pricingText": "Transparante bijdragen, meetbaar resultaat.",
     "mealsTooltip": "Extra maaltijden in aanvulling op de aantallen die we nu realiseren",
-    "customAmountText": "Of kies zelf het aantal maaltijden, tegen een bijdrage van €5 per maaltijd.",
+    "customAmountText": "Of kies zelf het aantal maaltijden: elke €9 maakt twee maaltijden mogelijk.",
     "mealsSubtext": "Aangeboden aan wie het het hardste nodig heeft.",
     "anbiNote": "Goodness for All is een stichting met ANBI-status.",
     "freezerTooltip": "Vanuit de vriezer verkoop van maaltijden voor thuis. Elke verkochte maaltijd = 1 extra maaltijd uitgedeeld",
@@ -225,7 +194,7 @@
         "name": "Impact Supporter",
         "meals": "100",
         "mealsUnit": "maaltijden per maand",
-        "price": "€500",
+        "price": "€450",
         "period": "/ maand",
         "featured": false,
         "featuredLabel": "",
@@ -254,7 +223,7 @@
         "name": "Impact Builder",
         "meals": "500",
         "mealsUnit": "maaltijden per maand",
-        "price": "€2.500",
+        "price": "€2.250",
         "period": "/ maand",
         "featured": false,
         "featuredLabel": "",
@@ -288,7 +257,7 @@
         "name": "Impact Leader",
         "meals": "1.000",
         "mealsUnit": "maaltijden per maand",
-        "price": "€5.000",
+        "price": "€4.500",
         "period": "/ maand",
         "featured": false,
         "featuredLabel": "",
@@ -331,14 +300,14 @@
     "freezer": {
       "youtubeId": "R7HVhg1y9sI",
       "playLabel": "Video afspelen",
-      "title": "Directe impact zichtbaar in uw kantoor.",
+      "title": "Directe impact zichtbaar op je kantoor.",
       "intro": "De vriezer van Goodness for All dient drie doelen:",
       "points": [
         "Het partnership met Goodness for All is voor iedereen zichtbaar, voelbaar en te proeven!",
         "Het biedt je collega's de mogelijkheid ook thuis snel, lekker en gezond te eten, en niet in de haast in snack-verleiding te trappen.",
         "Bijna iedereen wil stadsgenoten die het minder breed hebben, aan goed eten helpen. Deze maaltijden maken dat wel heel eenvoudig."
       ],
-      "outro": "De maaltijden zijn voor thuis, dus concurreren niet met de catering. Je warmt ze even op in de pan, en met 9 smaken is er voldoende variatie. Men koopt direct bij Goodness for All, dus geen gedoe. Wij onderhouden de vriezer en vullen deze aan.",
+      "outro": "De maaltijden zijn voor thuis, dus concurreren niet met de catering. Je warmt ze even op in de pan, en met 8 smaken is er voldoende variatie. Men koopt direct bij Goodness for All, dus geen gedoe. Wij onderhouden de vriezer en vullen deze aan.",
       "quote": "Wij steunen graag innovatieve projecten in de stad. Zeker als het onze stadsgenoten voedt op een solidaire, duurzame en effectieve manier. Onze collega's genoten van de lekkere, snelle maaltijden, ikzelf zeker, ik kan het iedereen aanraden!",
       "quoteAuthor": "Eleonoor Hintzen-Cuppen, Senior Consultant bij Rebel"
     },
@@ -517,33 +486,23 @@
     "gallery": [
       {
         "image": "/images/impact/gallery-1.jpg",
-        "alt": "A documentary style candid photograph of diverse community members sharing a vibrant, colorful meal in a bright Rotterdam community center."
-      },
-      {
-        "placeholder": true,
-        "text": "Voeg hier je eigen foto's toe."
+        "alt": "Twee mensen in een buurthuis met een doos maaltijden."
       },
       {
         "image": "/images/impact/gallery-2.jpg",
-        "alt": "A high-contrast close-up of hands preparing healthy meals in a professional community kitchen setting."
+        "alt": "Twee mannen voor Huiskamer Crooswijk, met de duim omhoog."
       },
       {
         "image": "/images/impact/gallery-3.jpg",
-        "alt": "An wide-angle atmospheric shot of an urban neighborhood center in Rotterdam at dusk."
+        "alt": "Twee mannen in het magazijn, tussen pallets met dozen maaltijden."
       }
     ],
     "research": {
-      "title": "Onderzoeksrapport",
-      "text": "Ons laatste onafhankelijke onderzoek toont aan dat de impact van een gezamenlijke maaltijd verder gaat dan alleen voeding. Het verlaagt de drempel naar verdere hulpverlening en versterkt de sociale cohesie in de wijk.",
-      "buttonLabel": "Rapport downloaden",
-      "buttonHref": "#",
-      "sroiEyebrow": "SROI Analyse",
-      "sroiTitle": "9-33x Rendement",
-      "sroiText": "Voor elke euro geïnvesteerd in onze programma's, genereert de maatschappij een waarde tussen de 9 en 33 euro door vermindering van eenzaamheid en verbeterde gezondheid.",
-      "sroiNote": "* Gebaseerd op externe Social Return on Investment berekeningen 2023-2024.",
-      "sroiHref": "https://openresearch.amsterdam/nl/page/132143/voedselinitiatieven-maatschappelijke-kosten%E2%80%91baten-analyse-mkba",
-      "reportModalText": "We willen graag iedereen in Rotterdam, en Nederland voorzien in een goede maaltijd.\nWat we niet willen is vertellen hoe de wereld in elkaar zit, of wie wat zou moeten doen. Of onze oplossingen opdringen.\nDaarom zijn we nu een onderzoek aan het doen naar de behoeften van alle medewerkers van de buurthuizen, én natuurlijk die van de mensen die onze maaltijden eten. Wat gaat goed? Wat niet? Is het lekker, wat kan beter? Hoe ben je het beste geholpen?\n\nEind augustus, begin september hopen we hier de resultaten te delen én deze mee te nemen in hoe we werken.",
-      "reportModalTitle": "Geen beledigende broccoli!"
+      "sroiEyebrow": "Maatschappelijk rendement",
+      "sroiTitle": "9 tot 33 keer zoveel waarde",
+      "sroiText": "Onderzoek naar vergelijkbare voedselinitiatieven laat zien dat elke geïnvesteerde euro de maatschappij tussen de 9 en 33 euro aan waarde oplevert, onder meer door minder eenzaamheid en een betere gezondheid.",
+      "sroiNote": "* Bron: maatschappelijke kosten-batenanalyse (MKBA) van voedselinitiatieven, Openresearch Amsterdam. Dit onderzoek gaat niet specifiek over Goodness for All.",
+      "sroiHref": "https://openresearch.amsterdam/nl/page/132143/voedselinitiatieven-maatschappelijke-kosten%E2%80%91baten-analyse-mkba"
     }
   },
   "contact": {
@@ -564,7 +523,7 @@
     "title": "Bouwen aan Goodness for All",
     "text": "We bouwen aan iets wat werkt. Geen ingewikkelde structuren, maar direct resultaat voor de gemeenschap: Je collega's, je gezin, de buren.",
     "image": "/images/ik-wil-helpen/hero.jpg",
-    "imageAlt": "A focused group of diverse professionals working together in a bright, minimalist office space.",
+    "imageAlt": "Een team aan het werk in een lichte kantoorruimte.",
     "vacanciesTitle": "Huidige Vacatures",
     "vacanciesText": "Vind jouw plek in ons groeiende ecosysteem.",
     "openApplicationLabel": "OPEN SOLLICITATIE",
@@ -593,7 +552,7 @@
       "role": "Founder"
     },
     "donationStrip": {
-      "donateText": "Elke €3 maakt een extra maaltijd mogelijk. Met €30 geef je 10 mensen deze week beter eten.",
+      "donateText": "Elke €9 maakt twee maaltijden mogelijk. Met €45 eten 10 mensen deze week beter.",
       "donateButton": "Doneer direct",
       "donateHref": "https://betaalverzoek.rabobank.nl/betaalverzoek/?id=xuUs0QeyQbio6T_XijKyfg",
       "contactText": "Heb je een ander idee om samen te werken, of wil je een grotere particuliere schenking doen? Neem dan contact op.",
@@ -621,7 +580,7 @@
         {
           "title": "Wat we doen",
           "paragraphs": [
-            "Goodness for All is een sociale onderneming en ANBI-stichting. We verkopen gezonde, plantaardige maaltijden aan bedrijven. Met die opbrengst financieren we maaltijden die buurthuizen en lokale organisaties voor €1 uitgeven aan mensen die ze goed kunnen gebruiken. Zo’n 14 buurthuizen en organisaties doen al mee, en we willen groeien naar Den Haag, Amsterdam, Utrecht en verder.",
+            "Goodness for All is een sociale onderneming en ANBI-stichting. We verkopen gezonde, plantaardige maaltijden aan bedrijven. Met die opbrengst financieren we maaltijden die buurthuizen en lokale organisaties voor €1 uitgeven aan mensen die ze goed kunnen gebruiken. Zo’n 16 buurthuizen en organisaties in Rotterdam en Den Haag doen al mee, en we willen groeien naar Den Haag, Amsterdam, Utrecht en verder.",
             "Aan maaltijden geen gebrek. De uitdaging is dat ze terechtkomen bij de mensen die er baat bij hebben. Daar ga jij het verschil maken."
           ],
           "items": []
@@ -753,23 +712,67 @@
           "icon": "construction",
           "title": "Praktisch: direct aan de slag",
           "items": [
-            { "icon": "storefront", "label": "Verkoop op kantoren", "text": "medewerkers aanspreken en de maaltijden verkopen bij de vriezer." },
-            { "icon": "local_shipping", "label": "Logistiek", "text": "maaltijden vervoeren en vriezers vullen bij buurthuizen en kantoren." },
-            { "icon": "groups", "label": "Buurthuis-event", "text": "een proef- en bestelmiddag organiseren en trekken bij een buurthuis." },
-            { "icon": "photo_camera", "label": "Communicatie & content", "text": "social media, foto's en posters maken." }
+            {
+              "icon": "storefront",
+              "label": "Verkoop op kantoren",
+              "text": "medewerkers aanspreken en de maaltijden verkopen bij de vriezer."
+            },
+            {
+              "icon": "local_shipping",
+              "label": "Logistiek",
+              "text": "maaltijden vervoeren en vriezers vullen bij buurthuizen en kantoren."
+            },
+            {
+              "icon": "groups",
+              "label": "Buurthuis-event",
+              "text": "een proef- en bestelmiddag organiseren en trekken bij een buurthuis."
+            },
+            {
+              "icon": "photo_camera",
+              "label": "Communicatie & content",
+              "text": "social media, foto's en posters maken."
+            }
           ]
         },
         {
           "icon": "science",
           "title": "Onderzoek: impact vergroten",
           "items": [
-            { "icon": "calendar_month", "label": "Verkoopritme", "text": "is een intekenmaand met één verkoopweek beter dan doorlopende verkoop?" },
-            { "icon": "meeting_room", "label": "Binnenkomen bij bedrijven", "text": "welke route en boodschap opent de deur bij een nieuwe partner?" },
-            { "icon": "psychology", "label": "Motivatie van kopers", "text": "waarom kopen medewerkers, en wat overtuigt de rest?" },
-            { "icon": "hub", "label": "Rolverdeling in de wijk", "text": "buurthuizen, gemeente en Goodness for All op elkaar afstemmen." },
-            { "icon": "tune", "label": "Verhouding tussen de stromen", "text": "bij welke prijs en welk volume is het model robuust?" },
-            { "icon": "location_city", "label": "Opschalen naar een nieuwe stad", "text": "een draaiboek voor de volgende stad." },
-            { "icon": "lightbulb", "label": "Jouw eigen onderzoeksvraag", "text": "heb je een onderwerp dat hier past? Graag." }
+            {
+              "icon": "calendar_month",
+              "label": "Verkoopritme",
+              "text": "is een intekenmaand met één verkoopweek beter dan doorlopende verkoop?"
+            },
+            {
+              "icon": "meeting_room",
+              "label": "Binnenkomen bij bedrijven",
+              "text": "welke route en boodschap opent de deur bij een nieuwe partner?"
+            },
+            {
+              "icon": "psychology",
+              "label": "Motivatie van kopers",
+              "text": "waarom kopen medewerkers, en wat overtuigt de rest?"
+            },
+            {
+              "icon": "hub",
+              "label": "Rolverdeling in de wijk",
+              "text": "buurthuizen, gemeente en Goodness for All op elkaar afstemmen."
+            },
+            {
+              "icon": "tune",
+              "label": "Verhouding tussen de stromen",
+              "text": "bij welke prijs en welk volume is het model robuust?"
+            },
+            {
+              "icon": "location_city",
+              "label": "Opschalen naar een nieuwe stad",
+              "text": "een draaiboek voor de volgende stad."
+            },
+            {
+              "icon": "lightbulb",
+              "label": "Jouw eigen onderzoeksvraag",
+              "text": "heb je een onderwerp dat hier past? Graag."
+            }
           ]
         }
       ],
@@ -785,10 +788,26 @@
       },
       "partnersLabel": "In samenwerking met",
       "partners": [
-        { "image": "/images/werken-bij/logos/roc-mondriaan.webp", "text": "", "alt": "ROC Mondriaan" },
-        { "image": "/images/werken-bij/logos/zadkine.jpg", "text": "", "alt": "Zadkine" },
-        { "image": "/images/werken-bij/logos/tu-delft.webp", "text": "", "alt": "TU Delft" },
-        { "image": "/images/werken-bij/logos/erasmus-universiteit-rotterdam.webp", "text": "", "alt": "Erasmus Universiteit Rotterdam" }
+        {
+          "image": "/images/werken-bij/logos/roc-mondriaan.webp",
+          "text": "",
+          "alt": "ROC Mondriaan"
+        },
+        {
+          "image": "/images/werken-bij/logos/zadkine.jpg",
+          "text": "",
+          "alt": "Zadkine"
+        },
+        {
+          "image": "/images/werken-bij/logos/tu-delft.webp",
+          "text": "",
+          "alt": "TU Delft"
+        },
+        {
+          "image": "/images/werken-bij/logos/erasmus-universiteit-rotterdam.webp",
+          "text": "",
+          "alt": "Erasmus Universiteit Rotterdam"
+        }
       ],
       "cta": {
         "title": "Interesse?",
@@ -823,7 +842,7 @@
   "anbi": {
     "metaTitle": "ANBI-informatie | Goodness for All",
     "title": "Transparantie.",
-    "text": "Als non-profit stichting geloven wij in volledige openheid over onze bedrijfsvoering en bestedingen. Hieronder vindt u onze gegevens. Goodness for All is een erkende ANBI.",
+    "text": "Als non-profit stichting geloven wij in volledige openheid over onze bedrijfsvoering en bestedingen. Hieronder vind je onze gegevens. Goodness for All is een erkende ANBI.",
     "cards": [
       {
         "icon": "corporate_fare",
@@ -866,7 +885,7 @@
         "downloadLabel": "Download PDF",
         "downloadHref": "/images/uploads/beleidsplan-goodness-for-all-2026.pdf",
         "lines": [
-          "Onze strategische visie en operationele doelen voor 2024-2026."
+          "Onze strategische visie en operationele doelen voor 2026-2028."
         ]
       },
       {
@@ -918,7 +937,7 @@
       "fields": [
         {
           "label": "Naam",
-          "placeholder": "Uw volledige naam",
+          "placeholder": "Je volledige naam",
           "type": "text"
         },
         {
@@ -938,7 +957,7 @@
         },
         {
           "label": "Bericht",
-          "placeholder": "Hoe wilt u bijdragen aan de stad?",
+          "placeholder": "Hoe wil je bijdragen aan de stad?",
           "type": "textarea"
         }
       ],
@@ -955,7 +974,7 @@
           "id": "builder"
         },
         {
-          "label": "Impact Leider worden",
+          "label": "Impact Leader worden",
           "id": "leider"
         },
         {
@@ -1088,7 +1107,7 @@
     "meal": {
       "eyebrow": "B-Corp Gecertificeerd",
       "title": "De maaltijd.",
-      "text": "Lazy is onze gewaardeerde partner en gelooft dat plantaardig eten gemakkelijk, lekker en voedzaam moet zijn, zodat het de norm wordt. Ze leveren 100% natuurlijke maaltijden zonder conserveermiddelen, in 9 varianten, met ingrediënten die rechtstreeks van Europese boeren komen en na de oogst geblancheerd en ingevroren worden voor pure smaak en kwaliteit.",
+      "text": "Lazy is onze gewaardeerde partner en gelooft dat plantaardig eten gemakkelijk, lekker en voedzaam moet zijn, zodat het de norm wordt. Ze leveren 100% natuurlijke maaltijden zonder conserveermiddelen, in 8 varianten, met ingrediënten die rechtstreeks van Europese boeren komen en na de oogst geblancheerd en ingevroren worden voor pure smaak en kwaliteit.",
       "image": "/images/ons-verhaal/keuken.jpg",
       "imageAlt": "Lazy maaltijden in de keuken",
       "points": [

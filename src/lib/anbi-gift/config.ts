@@ -3,8 +3,13 @@
  * stichting). Alle bedragen in hele euro's.
  */
 
-/** Wat een gever betaalt per maaltijd die hij mogelijk maakt (gelijk aan de bijdrage van bedrijven). */
-export const PRICE_PER_MEAL = 5;
+/**
+ * Twee maaltijden kosten €9: de één betaalt €8, de ander €1. Een gever betaalt
+ * hetzelfde: €9 voor elke twee maaltijden, dus €4,50 per maaltijd (gelijk aan
+ * de bijdrage van bedrijven). Reken met PRICE_PER_TWO_MEALS om centen te vermijden.
+ */
+export const PRICE_PER_TWO_MEALS = 9;
+export const PRICE_PER_MEAL = PRICE_PER_TWO_MEALS / 2;
 
 /** Wettelijke minimale looptijd van een periodieke gift. */
 export const YEARS = 5;
@@ -59,18 +64,17 @@ export const PACKAGES: GiftPackage[] = [
   },
   {
     id: "jaar",
-    meals: 104,
-    title: "Twee mensen, een heel jaar",
-    story: "Twee mensen eten een jaar lang elke week een gezonde maaltijd.",
+    meals: 100,
+    title: "Een gezin van vier, een half jaar lang",
+    story: "Een gezin van vier eet een half jaar lang elke week samen een gezonde maaltijd.",
     detail: "Zij betalen zelf €1 per maaltijd.",
   },
   {
     id: "avond",
-    meals: 200,
-    title: "Een avond voor 200 mensen",
-    story:
-      "Een avond in bijvoorbeeld Vadercentrum ADAM in Den Haag, waar 200 mensen samen mee-eten.",
-    detail: "Voor gemiddeld €1 per persoon.",
+    meals: 250,
+    title: "Vijf mensen eten dankzij jou een jaar lang elke week gezond",
+    story: "Of je sponsort bijvoorbeeld een avond voor 250 mensen.",
+    detail: "Zij betalen zelf €1 per maaltijd.",
   },
 ];
 
