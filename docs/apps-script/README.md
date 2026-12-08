@@ -97,3 +97,8 @@ scripteditor staan:
 Het tabblad wordt bij de eerste aanmelding automatisch aangemaakt. De kolom
 `status` kun je zelf bijwerken (bijvoorbeeld "getekend door schenker",
 "getekend door penningmeester", "eerste betaling ontvangen").
+
+## Bestelronde Lazy
+
+Voor het ophalen, verdelen en bij Lazy bestellen van de bestellingen staat er
+een tweede script in deze map: zie [BESTELRONDE.md](BESTELRONDE.md).

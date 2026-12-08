@@ -14,6 +14,9 @@ import type { SiteContent } from "@/lib/content";
 
 const STEP_HEIGHT = 600;
 
+// Een Lazy-doos bevat 8 maaltijden.
+const MEALS_PER_BOX = 8;
+
 type OrderFlowContent = SiteContent["forms"]["order"];
 
 type FormData = {
@@ -82,8 +85,8 @@ export default function OrderFlow({ content }: { content: OrderFlowContent }) {
   function calculateMaaltijden(val: string) {
     const n = parseInt(val, 10) || 0;
     if (n >= 5) {
-      setCalcText(content.screens.amountCalculation.replace("{count}", String(n * 9)));
-      setData((d) => ({ ...d, aantalDoosjes: n, totaalMaaltijden: n * 9 }));
+      setCalcText(content.screens.amountCalculation.replace("{count}", String(n * MEALS_PER_BOX)));
+      setData((d) => ({ ...d, aantalDoosjes: n, totaalMaaltijden: n * MEALS_PER_BOX }));
     } else {
       setCalcText("");
       setData((d) => ({ ...d, aantalDoosjes: n, totaalMaaltijden: 0 }));
