@@ -75,6 +75,17 @@ collections:
                   - { label: Tekst, name: text, widget: text }
                   - { label: Knoplabel, name: buttonLabel, widget: string }
                   - { label: Knop URL, name: buttonHref, widget: string }
+                  - label: Actiekaart
+                    name: actionCard
+                    widget: object
+                    required: false
+                    hint: "Kaart naast de hero-tekst, bv. voor de ANBI-schenking. Laat de titel leeg om de kaart te verbergen."
+                    fields:
+                      - { label: Label, name: label, widget: string, required: false }
+                      - { label: Titel, name: title, widget: string, required: false }
+                      - { label: Tekst, name: text, widget: text, required: false }
+                      - { label: Knoplabel, name: buttonLabel, widget: string, required: false }
+                      - { label: Knop URL, name: buttonHref, widget: string, required: false }
               - label: Teller
                 name: counter
                 widget: object
@@ -218,18 +229,12 @@ collections:
                 name: gallery
                 widget: list
                 fields:
-                  - { label: Placeholder, name: placeholder, widget: boolean, required: false }
-                  - { label: Placeholdertekst, name: text, widget: string, required: false }
                   - { label: Afbeelding, name: image, widget: image, required: false }
                   - { label: Alt-tekst, name: alt, widget: string, required: false }
               - label: Onderzoek
                 name: research
                 widget: object
                 fields:
-                  - { label: Titel, name: title, widget: string }
-                  - { label: Tekst, name: text, widget: text }
-                  - { label: Knoplabel, name: buttonLabel, widget: string }
-                  - { label: Knop URL, name: buttonHref, widget: string }
                   - { label: SROI eyebrow, name: sroiEyebrow, widget: string }
                   - { label: SROI titel, name: sroiTitle, widget: string }
                   - { label: SROI tekst, name: sroiText, widget: text }

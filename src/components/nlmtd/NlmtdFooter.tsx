@@ -10,7 +10,7 @@ export default function NlmtdFooter() {
       <div className="max-w-[1200px] mx-auto px-container-margin py-section-gap-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter">
         <div className="font-body-md text-body-md">
           <p className="font-bold">Stichting Goodness for All</p>
-          <p className="opacity-90">Van der Duijn van Maasdamweg 480, Rotterdam · KvK 73004521</p>
+          <p className="opacity-90">Van der Duijn van Maasdamweg 480, Rotterdam · KvK 97500739</p>
           <p className="mt-1">
             <a
               href={`mailto:${CONTACT_EMAIL}`}

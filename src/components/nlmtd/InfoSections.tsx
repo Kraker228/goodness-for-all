@@ -48,7 +48,9 @@ export function WhySection() {
           </p>
           <p className="mt-4 font-body-md text-body-md">
             Goodness for All is een Rotterdamse stichting die gezonde maaltijden via buurthuizen
-            beschikbaar maakt. Jouw abonnement betaalt voor beide kanten.
+            beschikbaar maakt. Normaal betaalt de één €8 en de ander €1, samen €9 voor twee
+            maaltijden. In dit experiment betaal jij €6 en de ander €1; het verschil leggen wij zelf
+            bij.
           </p>
           </div>
         </div>

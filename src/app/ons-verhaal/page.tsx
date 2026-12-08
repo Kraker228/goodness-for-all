@@ -62,9 +62,9 @@ export default function OnsVerhaalPage() {
       <section className="py-section-gap-lg max-w-[1200px] mx-auto px-container-margin">
         <div className="max-w-2xl">
           <p className="font-body-lg text-body-lg text-evergreen/90 mb-6">
-            Meer dan 450.000 huishoudens leven structureel in armoede. Bestaande voedselhulp creëert
-            zijn eigen drempels: registraties, inkomensbewijzen, wachttijden. Veel mensen die hulp
-            nodig hebben, vallen daardoor tussen wal en schip.
+            In Nederland leven 521.000 mensen in armoede, die wekelijks voedselnood ervaren. Bestaande
+            voedselhulp creëert zijn eigen drempels: registraties, inkomensbewijzen, wachttijden.
+            Veel mensen die hulp nodig hebben, vallen daardoor tussen wal en schip.
           </p>
           <p className="font-body-md text-body-md text-evergreen/80 mb-6">
             In november 2024 verkochten we in een pop-up store in Rotterdam CS bijna 1000 maaltijden
@@ -74,12 +74,12 @@ export default function OnsVerhaalPage() {
             Als de één €8 betaalt, kan je de ander voor €1 eten.
           </p>
           <p className="font-body-md text-body-md text-evergreen/80 mb-6">
-            Inmiddels kunnen we voor minder dan €9, twee zeer goede maaltijden op de juiste plek
+            Inmiddels kunnen we voor €9 twee zeer goede maaltijden op de juiste plek
             krijgen, én weten beide mensen ons te vinden. En het belangrijkste: Iedereen vindt het
             lekker.
           </p>
           <p className="font-body-md text-body-md text-evergreen/80 mb-6">
-            Lazy levert de maaltijden: super gezond, negen gewaardeerde smaken. Hotspot Hutspot
+            Lazy levert de maaltijden: super gezond, acht gewaardeerde smaken. Hotspot Hutspot
             regelt de distributie in Rotterdam. We verspreiden nu 2.000 maaltijden per maand, en
             mikken op 10x zo groot.
           </p>

@@ -22,7 +22,14 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: "Unauthorized" });
     }
 
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    // Standaard de eerste sheet (bestellingen buurthuizen). Stuurt de website
+    // een sheetName mee (bv. "ANBI-giften"), dan komt de rij in dat tabblad;
+    // bestaat het tabblad nog niet, dan wordt het aangemaakt.
+    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = spreadsheet.getSheets()[0];
+    if (typeof payload.sheetName === "string" && payload.sheetName) {
+      sheet = spreadsheet.getSheetByName(payload.sheetName) || spreadsheet.insertSheet(payload.sheetName);
+    }
 
     var headers = Array.isArray(payload.headers) ? payload.headers : [];
     var values = Array.isArray(payload.values) ? payload.values : [];
